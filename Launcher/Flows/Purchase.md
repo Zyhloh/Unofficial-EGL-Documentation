@@ -34,6 +34,8 @@ Fab purchases use Fab's own in-page checkout (`fab.com/payment/web/purchase?offe
 
 Both live in `eglv2_lib::entitlement::order_verify_refresh`. The caller picks the endpoint: `entitlement::claim_unattended` (preauth claim) passes a signed-in guard with tag 1 and the account id, which takes the purchase-service branch (`entitlement.rs:439`, log `Claiming the free offer through the purchase service`); `acquire_entitlement_boxed` passes tag 0 and places an order-processor order (`Placing free product order (quickPurchase)`). With tag 1 the claim is only made while the same account is still signed in (`still_signed_in`). `acquire_entitlement_with_missing_base` calls `api::purchase::quick_purchase` itself, also against the order processor.
 
+Live (December 2026, 0.137 request, desktop client token): for a free weekly game the purchase service granted it (`SUCCESS`, then `REACHED_PURCHASE_LIMIT` on a repeat), while the order processor answered `CHECKOUT` for the same offer both before and after it was owned. A store free game sent down the order-processor path would therefore end in the checkout overlay.
+
 ## Policy links
 
 The shell menu opens `store_refund_policy` (`https://www.epicgames.com/site/<lang>/store-refund-policy`) and, Added in 0.137, `fab_refund_policy` (`https://www.fab.com/refund-policy?lang=<lang>`) through `open_account_link { link }`. Both are `AccountLink` values, not commands. See [Account Links](../Auth/AccountLinks.md).

@@ -1,6 +1,6 @@
 ## Epic Games Store - Purchase: Checkout Page
 
-Checkout page loaded into the `checkout-overlay` webview. In 0.137 every store purchase (`bridge_request_purchase` / `bridge_request_purchase_cart`) opens it directly; the entitlement flow opens it when [Quick Purchase](../../EpicGames/OrderProcessorService/Orders/QuickPurchase.md) answers `CHECKOUT` (`run_entitlement_checkout`). The overlay is single-instance and loads off-screen until first paint. The launcher injects the checkout bridge (`window.ue.purchaseflow`: `requestclose`, `receipt`, `getapiversion`) and waits for `bridge_checkout_complete`. See [Purchase](../../Launcher/Flows/Purchase.md).
+Checkout page loaded into the `checkout-overlay` webview. In 0.137 every store purchase (`bridge_request_purchase` / `bridge_request_purchase_cart`) opens it directly; the entitlement flow opens it when [Quick Purchase](../../EpicGames/OrderProcessorService/Orders/QuickPurchase.md) answers `CHECKOUT` (`run_entitlement_checkout`). Live, the order processor answered `CHECKOUT` for every store offer tried with the 0.137 request (free and unowned, free and owned), so that path always reaches this page for store games. The overlay is single-instance and loads off-screen until first paint. The launcher injects the checkout bridge (`window.ue.purchaseflow`: `requestclose`, `receipt`, `getapiversion`) and waits for `bridge_checkout_complete`. See [Purchase](../../Launcher/Flows/Purchase.md).
 
 URL: https://launcher.store.epicgames.com/purchase \
 Method: GET \

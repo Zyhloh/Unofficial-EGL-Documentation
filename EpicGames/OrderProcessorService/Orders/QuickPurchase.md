@@ -53,6 +53,23 @@ Read as `QuickPurchaseResponse` (`quickPurchaseStatus`, `reasonCode`) and mapped
 | `REJECTED` | `Refused { reason_code }` (`reasonCode` trimmed, empty becomes none) |
 | anything else | `Failed` |
 
-Tested live (November 2026) with the 0.115 body and a plain account access token: both a weekly free game (price 0 during the promotion) and a free-to-play base game (Rocket League, base offer price 0) answered `200 {"quickPurchaseStatus":"CHECKOUT"}` and granted nothing; the library was unchanged afterwards. Not re-tested for 0.137 (orders are out of scope for live checks).
+Tested live (November 2026) with the 0.115 body and a plain account access token: both a weekly free game (price 0 during the promotion) and a free-to-play base game (Rocket League, base offer price 0) answered `200 {"quickPurchaseStatus":"CHECKOUT"}` and granted nothing; the library was unchanged afterwards.
+
+Re-tested live (December 2026, 0.137) with the exact 0.137 request (`?country=US&locale=en-US`, `Linux-Store-EGSLauncherV2` for both channel fields) and an EG1 token of the 0.137 desktop client (`c85f4c6238b04d3399bc0080e83b83fd`): a weekly free game (price 0, not owned) answered `200 {"quickPurchaseStatus":"CHECKOUT"}` and granted nothing. The same game, after it was claimed through the [Purchase Service](../../PurchaseService/Purchase/QuickPurchase.md), and the owned `fn` Fortnite offer also answered `CHECKOUT`, never `REACHED_PURCHASE_LIMIT`; a `launcherAppClient2` token gets the same. Store games are therefore not granted here; only the engine / tool / UEFN offers the launcher sends are expected to give `success` (not tested: the account already owns them).
+
+_Example Response (offer id not in the catalog)_
+
+```json
+{
+  "errorCode": "errors.com.epicgames.ecommerce.orderprocessor.invalid_offer_from_catalog_service",
+  "errorMessage": "Sorry, the namespace:offer 7d0ad96b326943a599dde07a9503c54c:00000000000000000000000000000000 is not found from Catalog.",
+  "messageVars": ["7d0ad96b326943a599dde07a9503c54c:00000000000000000000000000000000"],
+  "numericErrorCode": 2007,
+  "originatingService": "com.epicgames.orderprocessor.public",
+  "intent": "prod"
+}
+```
+
+Status `400`. Live, `2007` is this catalog error, not a subscription error: the launcher's `2007` rule (below) would send an unknown offer to the checkout overlay.
 
 Errors are read as `OrderErrorEnvelope` (`errorCode`, `numericErrorCode`). `2007` (subscription) routes to the checkout overlay (`quickPurchase rejected with numeric error 2007 (subscription); routing to checkout overlay`); other errors propagate (`quickPurchase failed (not the subscription/2007 case); propagating to orchestrator`).
