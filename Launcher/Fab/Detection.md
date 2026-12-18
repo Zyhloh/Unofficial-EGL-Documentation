@@ -4,7 +4,18 @@ Added in 0.137 (`eglv2_lib::fab::detect`). Scans Unreal projects and engines for
 
 ## Command
 
-`fab_detect_scan({ action })`, `action` (`FabDetectAction`): `start`, `ensure`, `cancel`, `status`. `ensure` starting a scan only when targets are unscanned (`start_unscanned`) is inferred from the function names. Returns `FabDetectSnapshot`:
+`fab_detect_scan({ action })`, `action` (`FabDetectAction`, a plain string; no other variants):
+
+| `action` | Effect |
+| --- | --- |
+| `start` | Arm detection, discover targets if none are known (`discover_targets`), then rescan every target (`begin_over`, run reason `user`) |
+| `ensure` | Arm detection and scan only targets that have no result yet (`start_unscanned`); no-op while a run is in progress or before targets are known |
+| `status` | Nothing; return the snapshot |
+| `cancel` | Cancel the running scan (`DetectState::cancel`) |
+
+Every action returns the current `FabDetectSnapshot`. Nothing native starts detection on its own: `start_unscanned` returns early until a `start` / `ensure` has armed detection (`DetectState::arm`) in this session. Once armed, new targets are picked up without the page asking: `list_ue_projects` passes the listed projects and engines to `start_after_listing`, and a finished run calls `start_unscanned` again (run reason `develop` or `newTargets`).
+
+`FabDetectSnapshot`:
 
 ```json
 {
@@ -56,10 +67,10 @@ Through `fab_placement_action({ action })` (`FabPlacementAction`, tagged on `act
 
 | `action` | Fields | Effect |
 | --- | --- | --- |
-| `adoptDetected` | `detectedId`, `target` | Record a placement with `origin: "detected"` (`Fab.DetectAdopted`, `detected item adopted into ...`) |
-| `revealDetected` | `detectedId` | Open the item's folder (`Fab.DetectedRevealed`) |
-| `describeDetected` | `detectedId` | Resolve title / thumbnail; emits `fab://listing-described` (inferred) |
 | `update` | `placementId` | [Update](Updates.md) a placement (only engine plugins in 0.137) |
 | `remove` | `placementId` | [Remove](Placements.md#removal) a placement |
+| `adoptDetected` | `detectedId` | Record a placement with `origin: "detected"` into the item's own target (`Fab.DetectAdopted`, `detected item adopted into ...`) |
+| `describeDetected` | `target` (`FabTargetRef`) | Resolve title / thumbnail for the detected items of that target (`detected_for_target`, `ListingMetaStore::wanted`); emits `fab://listing-described` with a string payload once per listing it described |
+| `revealDetected` | `detectedId` | Open the item's folder (`Fab.DetectedRevealed`) |
 
-Which fields each variant takes is partly inferred: the deserializer has one field set `placementId` and one `detectedId` / `target`.
+Each variant is its own struct with exactly these fields (per-variant field visitors in `<FabPlacementAction as Deserialize>`).

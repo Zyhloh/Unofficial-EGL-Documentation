@@ -4,9 +4,9 @@ Commands added in 0.137 for Fab content and Unreal Engine. The other `fab_*` / `
 
 | Command | Args | Returns | Purpose |
 | --- | --- | --- | --- |
-| `fab_placements_for_target` | `target`: `{ kind: project / engine / library / dcc, path, engineInstallationId? }` | `FabTargetContent` | [Placements](Placements.md#reading) and detected items for one target. No frontend caller |
-| `fab_placement_action` | `action`: `{ action: update / remove / adoptDetected / describeDetected / revealDetected, placementId? , detectedId?, target? }` | `null` | [Remove](Placements.md#removal), [update](Updates.md#placements-fabupdate_check), adopt / reveal / describe a [detected item](Detection.md#actions). No frontend caller |
-| `fab_detect_scan` | `action`: `start` / `ensure` / `cancel` / `status` | `FabDetectSnapshot` | [Detection](Detection.md). No frontend caller |
+| `fab_placements_for_target` | `target`: `{ kind: project / engine / library / dcc, path, engineInstallationId }` (`engineInstallationId` string or `null`) | `FabTargetContent` | [Placements](Placements.md#reading) and detected items for one target. No frontend caller |
+| `fab_placement_action` | `action`: `{ action: update / remove, placementId }`, `{ action: adoptDetected / revealDetected, detectedId }` or `{ action: describeDetected, target }` | `null` | [Remove](Placements.md#removal), [update](Updates.md#placements-fabupdate_check), adopt / reveal / describe a [detected item](Detection.md#actions). No frontend caller |
+| `fab_detect_scan` | `action`: `start` / `ensure` / `cancel` / `status` | `FabDetectSnapshot` | [Detection](Detection.md#command). No frontend caller |
 | `fab_check_updates` | `force` (bool) | `FabUpdateCheckSummary` | [Placement update check](Updates.md#placements-fabupdate_check). No frontend caller |
 | `fab_list_leftovers` | `sizes` (bool) | `[{ listingUid, title, bytes }]` | Unfinished FabLibrary downloads ([Leftovers](Leftovers.md)); Settings > Downloads |
 | `fab_remove_leftover` | `listingUid` | `null` | Delete one of them |
@@ -22,5 +22,5 @@ Commands added in 0.137 for Fab content and Unreal Engine. The other `fab_*` / `
 | --- | --- | --- |
 | `fab://add-to-project` | `{ listingUid, compatibility, distributionMethod }` | Open the target picker for a stashed UE listing ([Downloads](Downloads.md)) |
 | `fab://download-display` | `{ appId, source, title, imageUrl, listingUid }` | Label a Fab row in the download manager |
-| `fab://listing-described` | not resolved | Added in 0.137, after `describeDetected` (inferred) |
+| `fab://listing-described` | string (key of the described listing; that it is the listing uid is inferred) | Added in 0.137. Once per listing whose title / thumbnail `describeDetected` resolved (`ListingMetaStore::remember`) |
 | `custom-engines-updated-event`, `ue-projects-measured-event`, `ue-gates-updated-event` | - | Engine / project lists changed |

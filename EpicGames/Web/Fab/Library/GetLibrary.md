@@ -13,7 +13,7 @@ Auth Required: Yes (Bearer access token)
 `accountId`: The account id
 
 ## Query Parameters
-`count`: Page size. The launcher clamps it to 10..1000 (`clamp_library_page_size`) <br/>
+`count`: Page size. The launcher clamps it to 10..1000 (`clamp_library_page_size`); `collect_fab_library` (update checks, detection) asks for `100` and stops after 1000 pages (`Fab.LibraryPageCapReached`, partial library) <br/>
 `cursor`: `cursors.next` of the previous page <br/>
 
 ---
