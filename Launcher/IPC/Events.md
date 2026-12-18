@@ -58,6 +58,28 @@ Events the Rust backend emits to the frontend. Typed through tauri-specta (`even
 | `verify-repair-started-event` | Verify found damage and started repair |
 | `window-snap-interaction` | Window snap layout interaction |
 
+Also typed since 0.115 (not listed above before): `deferred-launch-failed-event`, `fortnite-linux-unavailable-event`, `global-settings-changed-event`, `image-mirror-detected-event`, `launch-auth-unavailable-event`, `os-do-not-disturb-changed-event`, `preloads-changed-event`, `self-update-download-progress-event`.
+
+## Added in 0.137
+
+| Event | When |
+| --- | --- |
+| `cloud-save-download-event` | Background cloud save download before launch (progress, paused on network / disk space); stopped with `cloud_save_stop_download` |
+| `drive-full-event` | A drive filled up during downloads: `{ drive, waiting, launcherData, failed }` (`launcherData` true when it is the launcher's own data drive, `failed` the app whose operation failed); toast "drive full" / "data drive full" |
+| `experiment-assignments-changed-event` | Experiment assignments changed (`get_experiment_assignments`) |
+| `folder-update-held-event` | `{ appId }`: an update was held because the install folder is not writable; the toast opens the folder permission dialog (`fix_game_folder_permissions` with `action: update`) |
+| `fortnite-eac-warning-event` | Linux: Fortnite EAC setup checks failed before install / launch (`FortniteEacWarningPayload`) |
+| `game-move-progress-event` | `move_game` progress |
+| `install-drive-prompt-event` | The default drive is short of space for a requested install (`pending_install_drive_prompt`) |
+| `last-played-rekeyed-event` | Last-played records were re-keyed; the library refreshes last played (meaning of "rekeyed" inferred from the name) |
+| `late-browser-sign-in-event` | Browser sign-in finished after the login screen stopped waiting |
+| `permission-pre-alert-event`, `permission-pre-alert-canceled-event` | Microphone pre-alert opened / withdrawn (`{ eventId }`) |
+| `play-history-carried-event` | Play history was carried over (inferred: from the previous launcher); the library refetches recently played |
+
+`last-played-rekeyed-event`, `play-history-carried-event`, `drive-full-event` and `folder-update-held-event` are typed in bindings but the frontend listens to them by raw name.
+
+Untyped, new in 0.137: `postparty-video-progress` (`jobId`) and `postparty-thumbnail-ready` (`clipId`) for Clips, `social://avatar-ready` (`{ toastId, disc, src }`, answer to `social_avatar_start`), and toast window messages `toast:dismiss-queued`, `toast:drawn`, `toast:fit`.
+
 ## Untyped events
 
 | Event | Direction | Notes |

@@ -11,7 +11,7 @@ Args are the keys of the object the frontend passes to `invoke` (camelCase). Wra
 | `store_create_webview` | `route`, `bounds`, `revealOnLoad` | Create `store-webview` at `route` with `bounds` |
 | `store_webview` | `action` | Show / hide / destroy (`action`) |
 | `store_navigate_to` | `route` | Navigate to a store route |
-| `store_set_bounds` | `bounds` | Resize |
+| `store_set_bounds` | `bounds` | Resize (removed in 0.137) |
 | `store_nav` | `action` | Back / forward / reload (`action`) |
 | `store_get_navigation_state` | - | canGoBack / canGoForward |
 | `store_get_status` | - | Load status |
@@ -56,3 +56,5 @@ Args are the keys of the object the frontend passes to `invoke` (camelCase). Wra
 | `bridge_checkout_receipt` | `receipt` | The checkout webview hands back the order receipt (offers, items, installer arguments) (`Checkout.ReceiptReceived` / `Confirmed`) |
 | `bridge_notify_content_load` | `started` | A content webview reports that loading started / finished (`Webview.ContentLoadSignalled`) |
 | `get_store_page_slug` | `namespace` | Store product page slug: `POST https://store.epicgames.com/graphql` `catalogNsQuery($namespace) { Catalog { catalogNs(namespace) { mappings(pageType: "productHome") { pageSlug } } } }` (behind a Cloudflare challenge for non-browser clients) |
+
+Removed in 0.137: `store_set_bounds`. No new store / Fab webview commands in 0.137; the Fab content commands are on [Unreal Engine and Fab](UnrealFab.md#added-in-0137).

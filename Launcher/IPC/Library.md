@@ -23,7 +23,7 @@ Args are the keys of the object the frontend passes to `invoke` (camelCase). Wra
 | `get_store_product_art` | `namespace` | Store art / trailer for a namespace ([Store Content](../../EpicGames/StoreContentService)) |
 | `get_fn_deployment_info` | `catalogItemId` | Fortnite backend build info ([Fortnite App Service](../../EpicGames/FortniteAppService)) |
 | `get_library_settings` | - | Library filters / sort |
-| `set_library_settings` | `settings` | Save library filters / sort |
+| `set_library_settings` | `settings`, `userInitiated` | Save library filters / sort |
 | `set_library_item_hidden` | `appId`, `hidden` | Hide / unhide a title |
 | `set_priority_covers` | `items` | Tell the image cache which covers to fetch first |
 | `recache_cover` | `cdnUrl`, `md5` | Refetch one cover (`cdnUrl`, `md5`) |
@@ -78,3 +78,11 @@ Args are the keys of the object the frontend passes to `invoke` (camelCase). Wra
 | `end_partner_install_wait` | `appId` | Stop waiting for a partner side install |
 | `redeem_partner_codes` | `appId` | [Partner Integration](../../EpicGames/PartnerIntegrationService) code redemption |
 | `refresh_partner_install_disk_size` | `appId` | Re-measure a partner install |
+
+## Added in 0.137
+
+| Command | Args | Purpose |
+| --- | --- | --- |
+| `add_manual_application` | `path` | Add any local executable to the library as an external game ("Local apps", Settings "Add an app"; Epic launches it but does not manage or update it). Returns the `ExternalGame` (`commands::external_library`). Refusals by `code`: `MANUAL_APP_NOT_AN_APPLICATION`, `MANUAL_APP_NOT_EXECUTABLE`, `MANUAL_APP_UNREADABLE`, `MANUAL_APP_IS_THE_LAUNCHER`, `MANUAL_APP_INSTALLED_BY_EPIC`, `MANUAL_APP_NOT_FOUND`; launching one can fail with `MANUAL_APP_NEEDS_ELEVATION` / `MANUAL_APP_START_FAILED` (`ExternalLibrary.ManualAdded`, `ManualRemoved`, `ManualLaunched`) |
+| `remove_manual_application` | `id` | Remove a manually added app |
+| `get_dlc_installation_pools` | `parentAppId`, `items` | `AppId[]`: the subset of `items` (add-ons) the add-on dialog preselects, resolved per item with `DownloadManager::installation_pool_of` ("add-on installation pools resolved parent_has_pool=..."); inferred to be the add-ons that share the parent's installation pool |

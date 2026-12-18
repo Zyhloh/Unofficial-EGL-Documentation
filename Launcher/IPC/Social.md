@@ -61,3 +61,14 @@ Args are the keys of the object the frontend passes to `invoke` (camelCase). Wra
 | `social_launcher_window_state` | - | `Focused` / `Unfocused` / `Minimized` / `SystemTray`, used to route social notifications |
 | `social_panel_size_settled` | `width`, `reason` | The panel reports its final width after a resize |
 | `social_report_notification_outcome` | `notificationId`, `action`, `reason` | Report what happened to a social notification (shown, suppressed, ...) |
+
+## Added in 0.137
+
+| Command | Args | Purpose |
+| --- | --- | --- |
+| `social_avatar_start` | `requestId`, `toastId` | Untyped. Start loading a friend's avatar for a social toast; the result comes back on `social://avatar-ready` (`{ toastId, disc, src }`), otherwise the toast keeps its type icon. Refused for an expired / claimed request or when signed out |
+| `social_focus_undocked_panel` | - | Untyped. `bool`: focus the undocked social panel window if there is one (toast click); the toast falls back to `toast_focus_launcher` |
+| `pending_permission_prealerts` | - | Untyped. Event ids of open microphone pre-alerts (`permission-pre-alert-event` / `permission-pre-alert-canceled-event`): before the OS asks for microphone access for party voice chat, the launcher shows "Allow microphone access" |
+| `acknowledge_permission_prealert` | `eventId` | The user pressed OK on that pre-alert, so the OS prompt can follow (`Social.PreAlertAcknowledgeFailed`) |
+
+The social overlay's `ue.common.getsignedinuser` now calls `bridge_get_social_user`, see [Auth IPC](../Auth/IPC.md).
