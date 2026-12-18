@@ -143,7 +143,7 @@ Base game entries also carry `componentSelection` (`sdMetaHash`, `selected` and 
 | `SOFTWARE\Classes\com.epicgames.launcher` (hive not resolved) | URL protocol registration, see [Deep Links](DeepLinks.md) |
 | `SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{D0769F44-D459-450F-B084-CAE38062C75B}` | Uninstall entry the launcher checks for "installed copy" |
 | `HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\EpicGames-<appName>` | Written for every installed game: `DisplayName`, `InstallLocation`, `Publisher` (catalog developer), `DisplayIcon` (`<launchExe>,0`), `EpicAppId` (`<namespace>:<itemId>:<appName>`), `EstimatedSize` (KB), `NoModify` and `NoRepair` `1`, `UninstallString` = `"<launcher exe>" "com.epicgames.launcher://apps/<namespace>:<itemId>:<appName>?action=uninstall"` |
-| Mutex `Global\EpicLauncherV2InstallerMutex` | Held by the NSIS installer during a self update |
+| Mutex `Global\EpicLauncherV2InstallerMutex` | Held by the installer (`EpicGamesLauncherSetup.exe`) while it runs, including a self update |
 | Mutex `Local\com.epicgames.eglv2-v1-removal` | v1 removal in flight |
 
 The v1 paths are reconstructed from string pieces (`ProgramData`, `UnrealEngineLauncher`, `LauncherInstalled.dat`, `EpicGamesLauncher`, `Data`, `Manifests`); exact joining is inferred.

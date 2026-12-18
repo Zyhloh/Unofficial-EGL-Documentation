@@ -122,6 +122,6 @@ Command-line flags (parsed in `eglv2_lib::command_line`): `-debugtools`, `-debug
 | Catalog gamedev | `catalog-public-service-gamedev` | `catalogv2-public-service-gamedev.ol.epicgames.net` |
 | New `*.on.epicgames.com` hosts | - | `datastorage-public-service-liveegs.live.use1a`, `fortnite-app-service.eeef.live.use1a`, `e3s-prod.social.live`, `content-download-egs.distro`, `selective-download-egs.distro`, `library-service-gamedev.aeee.dev.use1a`, `launcher-public-service-gamedev.aeee.dev.use1a`, `www.fab-public.cceb.dev.use1a` |
 | EOS | Launcher was not an EOS client | Full EOS SDK client (`api.epicgames.dev` token, `wss://connect.epicgames.dev`, EOS overlay for social) |
-| Self update | BuildPatch from launcher assets | Tauri updater: `buildinfo.json` + signed NSIS setup (Windows) or AppImage / deb (Linux) on `content-download-egs.distro.on.epicgames.com/Builds/EGLv2`, gated by flags from the Deck relay |
+| Self update | BuildPatch from launcher assets | Tauri updater: `buildinfo.json` + signed setup (Windows) or AppImage / deb (Linux) on `content-download-egs.distro.on.epicgames.com/Builds/EGLv2`, gated by flags from the Deck relay |
 | Telemetry | Data Router | Data Router (`AppID=LauncherV2`), EOS telemetry (`api.epicgames.dev/telemetry/data`), Sentry. Mixpanel up to 0.115 |
 | Feedback | - | AWS API Gateway [`/api/v2/reports`](../EpicGames/FeedbackService/Reports/RequestSlot.md) |

@@ -1,6 +1,6 @@
 # Self Update
 
-EGL v2 updates itself with the Tauri updater (signed NSIS setup on Windows, AppImage or `.deb` on Linux; minisign public key `C39BFB6A058EE12B`, `installMode: quiet`). Whether and to what version it updates is decided by flags from the [Deck relay](../EpicGames/DeckService/Features/Evaluate.md), with a CDN file as fallback / emergency switch. Code: `eglv2_lib::commands::updater` (submodules `idle_apply`, `local_bundle`, `manifest_url`, `startup_target`, `installer_result`, `active_downloads`), `eglv2_lib::stable_target`, `eglv2_lib::self_update_boot_gate`, `commands::update_swap_splash` (Windows), telemetry `eglv2_lib::telemetry::selfupdate_events`; frontend `features/updates`.
+EGL v2 updates itself with the Tauri updater (signed setup on Windows, AppImage or `.deb` on Linux; minisign public key `C39BFB6A058EE12B`, `installMode: quiet`). Whether and to what version it updates is decided by flags from the [Deck relay](../EpicGames/DeckService/Features/Evaluate.md), with a CDN file as fallback / emergency switch. Code: `eglv2_lib::commands::updater` (submodules `idle_apply`, `local_bundle`, `manifest_url`, `startup_target`, `installer_result`, `active_downloads`), `eglv2_lib::stable_target`, `eglv2_lib::self_update_boot_gate`, `commands::update_swap_splash` (Windows), telemetry `eglv2_lib::telemetry::selfupdate_events`; frontend `features/updates`.
 
 ## Inputs
 
@@ -91,10 +91,37 @@ Standard Tauri updater static JSON. `signature` is a base64 minisign signature o
 1. Boot: `self_update_boot_gate` waits for a running installer (`Global\EpicLauncherV2InstallerMutex`, marker `self-update-applied.json`, up to a timeout) before claiming the instance. `apply_pending_update_at_startup` installs a bundle that was downloaded earlier if it still matches the target and signature; otherwise it is deleted (`[self-update/startup] ...`). Dev builds and `EGL_DISABLE_SELF_UPDATE` / `-disable-self-update` skip all of this.
 2. Flags hydrate (LaunchDarkly), the stable target is read, the frontend store computes a decision (`none`, encouraged, forced).
 3. Download after the random hold: `download_update_only` (lazy, `{ targetVersion, manifestUrls, userInitiated, staffPatch }`) or `download_forced_only` (forced). The setup is staged on disk with its metadata (`get_pending_update_info`).
-4. Install: `install_pending_update` (`{ expectedFlow }`) runs the NSIS setup quietly. During the swap `EpicGamesLauncherUpdate.exe` (copied to `update-splash\EpicGamesLauncherUpdate-<version>.exe`) shows a splash: args `--close-file`, `--ready-file`, `--show-file`, `--timeout-ms 120000`, `--idle-timeout-ms 300000`, `--message`. The launcher then relaunches (`relaunch_installed_app`).
+4. Install: `install_pending_update` (`{ expectedFlow }`) runs the setup quietly. During the swap `EpicGamesLauncherUpdate.exe` (copied to `update-splash\EpicGamesLauncherUpdate-<version>.exe`) shows a splash: args `--close-file`, `--ready-file`, `--show-file`, `--timeout-ms 120000`, `--idle-timeout-ms 300000`, `--message`. The launcher then relaunches (`relaunch_installed_app`).
 5. `discard_pending_update` drops a stale bundle when the target moves.
 
 Staff tools: `-patch-to-version=<version>` (+ `-patch-lazy`) and the EG Staff pane call `download_and_install_update` / start a lazy staff patch; `-self-update-dev` lets a local build hand off to an installed bundle.
+
+## Windows installer
+
+0.137 (Windows, `EpicGamesLauncherSetup.exe` from `buildinfo.json`, 215 MB). Not NSIS: a Rust installer (`crates/installer-engine`) whose PE is followed by one zstd frame holding a tar of the install folder, then an `EPICPAYLOAD` trailer carrying a PKCS#7 signature.
+
+| Payload file | |
+| --- | --- |
+| `EpicGamesLauncher.exe` | The launcher. Named like the v1 launcher on purpose, so third-party launchers that look for that process name still recognise it; the installer therefore never identifies the launcher by name alone, only by an image inside the install folder |
+| `EOSSDK-Win64-Shipping.dll` | EOS SDK `1.20.4430.0-61418765@LauncherV2` |
+| `EpicGamesLauncherUpdate.exe`, `EpicGamesLauncherMigrate.exe` | Update splash and v1 removal |
+| `Overlay/Win64/` | Social overlay runtime (CEF, SwiftShader, Vulkan loader) |
+| `Engine/`, `xaudio2_9redist.dll`, `resources/ThirdPartyNotices.txt` | |
+
+Settings embedded in the installer:
+
+| Key | Value |
+| --- | --- |
+| Product | `Epic Games Launcher`, manufacturer `Epic Games, Inc.`, upgrade code `{D0769F44-D459-450F-B084-CAE38062C75B}`, version `0.137.0` |
+| Install folder | Per user: `%LOCALAPPDATA%\Epic Games\Launcher` (max path 260) |
+| Registry | Uninstall entry (`DisplayName`, `InstallLocation`, `EstimatedSize`) under HKCU, `SOFTWARE\Epic Games\EpicGamesLauncher` (`AppDataPath`, `InstalledVersion`, `INSTALLDIR`) |
+| URL protocol | Registers `com.epicgames.launcher` under `HKCU\Classes` (the same scheme the v1 launcher claims; the launcher re-claims it on every start) |
+| Data root | Derived from the Tauri identifier `com.epicgames.eglv2`, used to clean up on uninstall |
+| Shortcuts | Start menu and desktop, `Epic Games Launcher`; old `EGLv2` shortcuts are removed |
+| Running launcher | Closed with `WM_CLOSE`, then terminated after 15 s |
+| Window | 1280x720, no decorations (same size as the launcher window) |
+| Telemetry | [Data Router](../EpicGames/DataRouterService/DataRouter/SendData.md) `https://datarouter.ol.epicgames.com/datarouter/api/v1/public/data`, app id `EpicLauncherV2InstallerWindows` (`EpicLauncherV2InstallerMac` on macOS), User-Agent `{app_id} AppVersion={app_version}`, 5 s timeout |
+| Mutex | `Global\EpicLauncherV2InstallerMutex` |
 
 ## Linux
 

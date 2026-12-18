@@ -1,6 +1,6 @@
 # Architecture
 
-EGL v2 ("eglv2", Tauri identifier `com.epicgames.eglv2`, product name `Epic Games Launcher`) is a full rewrite of the UE-based launcher. First reversed from `0.95.1+ge288862` (Windows), updated for `0.115.0+gd6d2ef8` (Windows) and `0.137.0+gee72a20` (Linux AppImage, unstripped ELF with DWARF).
+EGL v2 ("eglv2", Tauri identifier `com.epicgames.eglv2`, product name `Epic Games Launcher`) is a full rewrite of the UE-based launcher. First reversed from `0.95.1+ge288862` (Windows), updated for `0.115.0+gd6d2ef8` (Windows) and `0.137.0+gee72a20` (Linux AppImage, unstripped ELF with DWARF; the Windows 0.137 build of the same commit was diffed against it by strings).
 
 | Layer | What |
 | --- | --- |
@@ -14,14 +14,14 @@ EGL v2 ("eglv2", Tauri identifier `com.epicgames.eglv2`, product name `Epic Game
 
 | | Windows | Linux (0.137) |
 | --- | --- | --- |
-| Package | NSIS setup `EpicGamesLauncherSetup.exe`, plus `EpicGamesLauncherUpdate.exe` (update splash) and `EpicGamesLauncherMigrate.exe` (v1 removal) | AppImage `EpicGamesLauncher-x86_64.AppImage` (mounted under `/tmp/.mount_EpicGa*`) or `.deb`; one ELF `EpicGamesLauncher`, no helper exes |
+| Package | `EpicGamesLauncherSetup.exe`: in 0.137 Epic's own Rust installer (`installer-engine`), a PE with the app as a zstd-compressed tar appended and a signed `EPICPAYLOAD` trailer ([Self Update](SelfUpdate.md#windows-installer)), plus `EpicGamesLauncherUpdate.exe` (update splash) and `EpicGamesLauncherMigrate.exe` (v1 removal) | AppImage `EpicGamesLauncher-x86_64.AppImage` (mounted under `/tmp/.mount_EpicGa*`) or `.deb`; one ELF `EpicGamesLauncher`, no helper exes |
 | Runtime | Tauri 2 + WebView2 | Tauri 2 + WebKitGTK (`tauri_runtime_wry`), GTK / GDK env passed through from the AppImage (`APPDIR`, `GIO_MODULE_DIR`, `GDK_BACKEND`, ...; `EGL_GDK_BACKEND`, `EGL_LINUX_GL`, `EGLV2_LINUX_WEBKIT_SKIA_COMPOSITION`) |
 | Data root | `%LOCALAPPDATA%\com.epicgames.eglv2` | `~/.local/share/com.epicgames.eglv2` |
 | Credentials | Windows Credential Manager, DPAPI, CNG DPoP key | Secret Service (gnome-keyring / KWallet) through `zbus-secret-service-keyring-store`, machine-bound `token-key.bin`, ring DPoP key in the keyring ([Token Storage](Auth/TokenStorage.md)) |
 | Single instance | `single_instance::windows_impl` | D-Bus (`org.SingleInstance.DBus`), activation token from `XDG_ACTIVATION_TOKEN` / `DESKTOP_STARTUP_ID` |
 | Windows games | native | Proton (GE-Proton, see [Environments](Environments.md#hosts-outside-the-table)), Fortnite family refused by `fortnite-linux-unavailable` |
-| Self update | NSIS installer | AppImage file rewritten in place, `.deb` through `pkexec` ([Self Update](SelfUpdate.md#linux)) |
-| Sales channel | - | `Linux-Store-EGSLauncherV2` (purchase service quick purchase) |
+| Self update | Setup run quietly | AppImage file rewritten in place, `.deb` through `pkexec` ([Self Update](SelfUpdate.md#linux)) |
+| Sales channel | `Windows-Store-EGSLauncherV2` | `Linux-Store-EGSLauncherV2` (purchase service quick purchase) |
 
 All service hosts and how to switch them: [Environments](Environments.md). Commands and events between frontend and backend: [IPC](IPC/README.md). Files on disk: [Local Data](LocalData.md).
 

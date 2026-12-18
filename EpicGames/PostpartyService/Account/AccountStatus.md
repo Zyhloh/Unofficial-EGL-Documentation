@@ -7,7 +7,7 @@ Method: PUT \
 Auth Required: Yes (Bearer EG1 access token)
 
 ## Headers
-`X-Os-Type`: `other` (Linux build) <br/>
+`X-Os-Type`: `other` (both 0.137 builds) <br/>
 `X-Client-Version`: `1` <br/>
 
 No body: `postparty_account::request` builds the request without one (method `PUT` passed by the call site, see [Postparty Service](../README.md)). `GET` returns 405.

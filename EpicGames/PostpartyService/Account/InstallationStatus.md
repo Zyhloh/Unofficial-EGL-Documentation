@@ -7,7 +7,7 @@ Method: GET \
 Auth Required: Yes (Bearer EG1 access token, any client)
 
 ## Headers
-`X-Os-Type`: `other` (Linux build) <br/>
+`X-Os-Type`: `other` (both 0.137 builds) <br/>
 `X-Client-Version`: `1` <br/>
 
 ---

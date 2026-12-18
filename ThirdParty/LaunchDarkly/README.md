@@ -1,4 +1,4 @@
-> Used by launcher 0.95 only. Since 0.115 flags come from Epic's relay, [Deck Evaluate Features](../../EpicGames/DeckService/Features/Evaluate.md). Not used by 0.137: the C++ SDK (`LDClientSDK_*`) is still linked into the Linux binary but nothing calls `LDClientSDK_New`, there is no `mob-` key, and `mobile.launchdarkly.com` and the `/meval` path are gone; `clientsdk`, `clientstream` and `events.launchdarkly.com` remain only in the shell CSP.
+> Used by launcher 0.95 only. Since 0.115 flags come from Epic's relay, [Deck Evaluate Features](../../EpicGames/DeckService/Features/Evaluate.md). Not used by 0.137: the C++ SDK (`LDClientSDK_*`) is still linked into both 0.137 builds (Windows: LaunchDarkly C++ client SDK 3.11.1) but nothing calls `LDClientSDK_New`, there is no `mob-` key, and `mobile.launchdarkly.com` and the `/meval` path are gone; `clientsdk`, `clientstream` and `events.launchdarkly.com` remain only in the shell CSP.
 
 # Hosts
 

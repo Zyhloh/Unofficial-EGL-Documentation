@@ -43,6 +43,8 @@ On start a refresh token found in `auth.json` is copied to the keyring and clear
 
 Used by session restore as "Lever 2": if the cached token is still valid the launcher skips the token request and the account lookup (`Using cached account_info (skipping account API call)`). Deleted on sign-out (`Auth.Credentials.DpapiDeleted`). Windows only; the Linux build has no DPAPI code.
 
+Windows 0.137 seals sessions with scheme `dpapi` and falls back to the machine-bound local key when DPAPI fails (`DPAPI did not seal the session; using the local key instead`, key name `com.epicgames.eglv2/token-key/v1/local-key`). An [isolated](#isolated-credentials) run uses `.isolated.dpapi` file names for the access token cache and kept accounts.
+
 ## Retained accounts
 
 Added in 0.115 for `auth_change_account` (`src\auth\credential_store\retained.rs`, events `Auth.RetainedAccounts.*`). Instead of deleting the outgoing account's tokens, the launcher keeps them (`Auth.ChangeAccountRetained`; `Auth.ChangeAccountTokensNotKept` when there is nothing to keep):

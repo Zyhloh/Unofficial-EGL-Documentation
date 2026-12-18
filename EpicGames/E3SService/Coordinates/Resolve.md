@@ -1,6 +1,6 @@
 ## E3S Service - Coordinates: Resolve
 
-Removed in 0.137 (Linux build): no E3S HTTP client is left in the binary, only the trait and a debug stub; see [E3S Service](../README.md). This page describes 0.115 (Windows).
+Removed in 0.137 (Linux build): no E3S HTTP client is left in the binary, only the trait and a debug stub; see [E3S Service](../README.md). The Windows 0.137 build still sends it. This page describes 0.115 (Windows), re-checked against the Windows 0.137 strings.
 
 Resolves a game-invite weblink (Sony weblink transport) to the session and artifact it points at (`eglv2_lib::api::e3s`, `src\api\e3s.rs`). Triggered when a `com.epicgames.launcher://invite?payload=<payload>` deep link is drained by `src\social\game_invite\weblink.rs`, only while the `game-invites-weblink` flag is on, the user is signed in and not in restricted mode. The resolved `artifactId` is mapped to an installed game; then the launcher calls [Join Session](../Session/Join.md) and launches the game.
 

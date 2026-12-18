@@ -2,7 +2,7 @@
 
 Unofficial documentation of the services, endpoints and internal flows used by the new Epic Games Launcher.
 
-Documented build: `0.137.0+gee72a20` (Linux AppImage; re-checked against the Windows build `0.115.0+gd6d2ef8`. Pages mark what was added or removed in 0.137 and what differs on Linux) <br/>
+Documented build: `0.137.0+gee72a20` (Linux AppImage; re-checked against the Windows builds `0.115.0+gd6d2ef8` and `0.137.0+gee72a20`. Pages mark what was added or removed in 0.137 and what differs on Linux) <br/>
 Social overlay build: `8a25a5ddce4b227a0e921baf76bfbf50a8bd757c` <br/>
 EOS SDK: `1.20.4430.0-61418765@LauncherV2` (Windows 0.115: `1.19.4230.0-57929184@LauncherV2`)
 
