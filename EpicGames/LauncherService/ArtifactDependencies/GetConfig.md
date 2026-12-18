@@ -1,6 +1,6 @@
 ## Launcher Service - Artifact Dependencies: Get Config
 
-Dependency config for one build (prerequisites / dependent artifacts installed with it). Fetched during install when the build declares one ([Get Asset (v2)](../Assets/GetAssetV2.md) `metadata.hasDependencyConfig: true`); logged as `Install.DependencyConfigResolved` (`eglv2_lib::api::artifact_dependency`). On failure the previous config is kept (`Download.DependencyConfigKept`).
+Dependency config for one build (prerequisites / dependent artifacts installed with it). Fetched during install when the build declares one ([Get Asset (v2)](../Assets/GetAssetV2.md) `metadata.hasDependencyConfig: true`); logged as `Install.DependencyConfigResolved` (`eglv2_lib::api::artifact_dependency`). On failure the previous config is kept (`Download.DependencyConfigKept`). Re-checked for Fortnite 44.10 on 2026-12-18: same shape (`created` `2026-12-17T09:07:43.263Z`, `rvn` 1).
 
 URL: https://launcher-public-service-prod06.ol.epicgames.com/launcher/api/public/artifactDependencies/v1/config/:namespace/:catalogItemId/:appName/:buildVersion \
 Method: GET \

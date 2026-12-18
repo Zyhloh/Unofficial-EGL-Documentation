@@ -4,7 +4,7 @@ A loopback-only HTTP server inside the launcher (`src\install_api`, axum) that l
 
 ## Discovery
 
-On start the launcher binds a loopback port (IPv4 and IPv6) and writes `%LOCALAPPDATA%\com.epicgames.eglv2\api.json`:
+On start the launcher binds a loopback port (IPv4 and IPv6) and writes `%LOCALAPPDATA%\com.epicgames.eglv2\api.json` (Linux: `~/.local/share/com.epicgames.eglv2/api.json`):
 
 ```json
 {
@@ -15,6 +15,13 @@ On start the launcher binds a loopback port (IPv4 and IPv6) and writes `%LOCALAP
 ```
 
 Games are also told about it with the launch arguments `-eglv2` and `-eglv2apipath="<path>"` (not for Unreal Engine namespaces; see [Game Launch](Flows/GameLaunch.md)). Fortnite found it without them. Non-loopback connections are dropped.
+
+0.137:
+- On Linux the path is passed in Wine form for Proton titles: `-eglv2apipath="Z:\home\<user>\.local\share\com.epicgames.eglv2\api.json"` (`install_api::launch_flags::unquote_api_path_for_wine`).
+- `-eglv2` / `-eglv2apipath` coming from configuration (catalog, manifest, user args) are dropped and duplicates removed, so the game only sees the launcher's own pair (`InstallApi.SmuggledLaunchFlagDropped`, `InstallApi.DuplicateLaunchFlagDropped`, `REQ-LAUNCH-108`).
+- A `queryManifestInfo` naming another platform than the host is answered for the host platform (`InstallApi.ForeignPlatformIgnored`).
+- Installations and operation actions carry `sublabel`; operations carry `errorCode` and `suspendedReason` (field names from the serializers, values not captured).
+- An ETag / revision check was added to the routes (`install_api::routes::etag_header`, `revision_matches`); header use not resolved.
 
 ## Headers
 `x-epic-machine-secret`: `machineSecret` from `api.json`. Missing or wrong: `401` (`InstallApi.MachineSecretRejected`) <br/>

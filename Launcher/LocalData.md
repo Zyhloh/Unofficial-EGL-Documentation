@@ -1,6 +1,6 @@
 # Local Data
 
-Tauri app identifier `com.epicgames.eglv2`. Data dir `%LOCALAPPDATA%\com.epicgames.eglv2` (older files are moved from `%APPDATA%\com.epicgames.eglv2` by the `run:roaming_migration` startup step). Layout below is from a live install of 0.95.1 plus file names in the exe; account ids shown as `<accountId>`, environment as `<env>`.
+Tauri app identifier `com.epicgames.eglv2`. Data dir `%LOCALAPPDATA%\com.epicgames.eglv2` on Windows (older files are moved from `%APPDATA%\com.epicgames.eglv2` by the `run:roaming_migration` startup step), `~/.local/share/com.epicgames.eglv2` on Linux (see [Linux](#linux)). Layout below is from a live install of 0.95.1 plus file names in the exe; account ids shown as `<accountId>`, environment as `<env>`. Files added by 0.137 are marked; their folder is confirmed on a live Linux install unless noted.
 
 ```
 %LOCALAPPDATA%\com.epicgames.eglv2\
@@ -15,7 +15,9 @@ Tauri app identifier `com.epicgames.eglv2`. Data dir `%LOCALAPPDATA%\com.epicgam
     manifest-summaries\<hash>.json
     social-overlay-bindings.json
     <env>\
-      account\                       per-account caches (library, collections, playtime, ...)
+      account\<accountId>\           per-account caches: library-cache.json, collections-cache.json,
+                                     collection-items-<collectionId>.json, playtime-cache.json,
+                                     engines-cache.json, platform-availability-cache.json
       catalog-cache.json
       engines-cache.json
       tools-cache.json
@@ -25,10 +27,13 @@ Tauri app identifier `com.epicgames.eglv2`. Data dir `%LOCALAPPDATA%\com.epicgam
       store-tags-cache.json
       launchdarkly\relay-flags.json   last flag values from the Deck relay (0.115)
       launchdarkly\flags.json         last LaunchDarkly SDK values (up to 0.95)
+  compat\                            Linux only (0.137), see Linux below
   device.json                        { device_id, login_id }
   download\
     queue.json
-    activity.json
+    activity.json                    entries gained `seeded` (0.137)
+    resume-at-launch.json            { version, accountId, operations } interrupted operations to resume at the next start (0.137)
+    preauth-admitted.json            { version, admitted: [{ appId, operationId }] } signed-out installs admitted (0.137)
   feedback\history-<env>.json
   heroes\_index.json, <sha1>.jpg     detail page heroes
   images\_index.json, <md5>.jpg      cover cache (served as http://img.localhost/<md5>)
@@ -44,14 +49,21 @@ Tauri app identifier `com.epicgames.eglv2`. Data dir `%LOCALAPPDATA%\com.epicgam
     ui-preferences.json
     window-geometry.json
     account\<accountId>\library-settings.json
+    account\<accountId>\app-settings.json        autoUpdate, socialDockState, socialPanelWidth
+    account\<accountId>\manual-applications.json { version, entries: [{ id, path, title, addedAt }] } apps added by hand (0.137)
   telemetry\
     session-ever-ran.marker
     spool\seg-<ms>-<pid>-<n>.jsonl, spool.lock
+  shortcut-icons\<hash>.png          desktop shortcut icons (0.137)
+  telemetry\in-flight\               (0.137)
   ue\custom-engines.json
+  updater\                           (0.137)
   update-splash\EpicGamesLauncherUpdate-<version>.exe, close
 ```
 
 Confirmed on disk: `download\pending-uninstalls.json`, `recently-played.json`, `last-played.json`, `playtime\journal.json`, `feedback\history-prod.json`, `settings\voice-settings.json`. Other names in the exe that live under the data dir (exact folder not confirmed): `playtime-cache.json`, `project-state.json`, `in-place-update.json`, `self-update-applied.json`, `stable-target.json`, `fab-settings.json`, `ld-overrides.json` / `ld-overrides.jsonc`, `api.json` (see [Install API](InstallApi.md)), `cloud-saves\` (confirmed directly under the data dir, see [Cloud Saves](Flows/CloudSaves.md#local-state)), `listings_v1.db` (Fab vault index), `fab.jsonl`, `ue-gates-cache.json`, `platform-availability-cache.json`, `voice-settings.json`, per-account `app-settings.json`.
+
+Added in 0.137 (names in the binary; folder not confirmed unless shown above): `import-scan\` (in the data dir per the log: `v1-items\`; also `imported.json`, `pending-verify.json`, `v1-take-over.json`) (see [V1 Import](Library/V1Import.md)), `v1-uninstall.json`, `v1-uninstall-result.json`, `v1-offer-reported.json`, `v1-demolition-steps.json`, `v1-play-history.json`, `kept-by-uninstall.json`, `preauth-install.json`, `settle.json`, `install-check\report.json`, `deep-link\pending-page-link.json`, `install-attribution.json`, `machine-id.txt`, `game-moves\` (move markers, inferred), `cloud-saves\pending.json`.
 
 Refresh tokens are not on disk; see [Token Storage](Auth/TokenStorage.md) (Credential Manager service `com.epicgames.eglv2.<env>`).
 
@@ -83,6 +95,10 @@ Keys of a live file:
 | `idleTimeoutMinutes` | Presence idle |
 | `topBar`, `topBarHintSeen`, `topBarHintRippleCount` | Top bar layout |
 | `cloudSavesEnabled` | |
+| `toolsInstallDir` | Added by 0.137. Install folder for tools (null = default) |
+| `startOnBootDisabledInOs`, `startOnBootPortalUncertain` | Added by 0.137. Autostart switched off outside the launcher / Linux background portal answer unknown |
+| `preferredCdnOrigin` | Added by 0.137. Pinned CDN for downloads (null = automatic) |
+| `autoUpdateInactiveTitles` | Added by 0.137. Auto-update titles not played for a while (paired with the `game-auto-update-inactivity` flag) |
 
 ## installations.jsonl
 
@@ -114,7 +130,7 @@ Base game entries also carry `componentSelection` (`sdMetaHash`, `selected` and 
 }
 ```
 
-`games` holds per-game settings (`autoUpdate`, `priorityDownload`, `additionalCommandsEnabled`, launch args, `cloudSaves`, `showNotifications`); `addons` is the [Manage add-ons](Library/Addons.md#add-on-toggles) opt-in map.
+`games` holds per-game settings (`autoUpdate`, `priorityDownload`, `additionalCommandsEnabled`, launch args, `cloudSaves`, `showNotifications`); `addons` is the [Manage add-ons](Library/Addons.md#add-on-toggles) opt-in map. 0.137 adds `pendingShortcuts` (desktop shortcuts owed), `rememberedLaunchChoices` (per game `{ playAnyway, playOffline }`, see [Game Launch](Flows/GameLaunch.md#remembered-launch-choices)) and `quixelBridgeOptOutsCleared`.
 
 ## Other locations
 
@@ -130,3 +146,97 @@ Base game entries also carry `componentSelection` (`sdMetaHash`, `selected` and 
 | Mutex `Local\com.epicgames.eglv2-v1-removal` | v1 removal in flight |
 
 The v1 paths are reconstructed from string pieces (`ProgramData`, `UnrealEngineLauncher`, `LauncherInstalled.dat`, `EpicGamesLauncher`, `Data`, `Manifests`); exact joining is inferred.
+
+## Linux
+
+0.137 Linux build, live install. Data dir `$XDG_DATA_HOME/com.epicgames.eglv2` (default `~/.local/share/com.epicgames.eglv2`), art cache `$XDG_CACHE_HOME/com.epicgames.eglv2` (default `~/.cache/com.epicgames.eglv2`). Names only; `auth/` and `storage/` are sign-in state and were not read.
+
+```
+~/.local/share/com.epicgames.eglv2/
+  auth/, storage/                    sign-in state
+  cache/
+    disk-size-cache.json
+    manifest-summaries/<installationId>.json
+    prod/
+      account/<accountId>/           library-cache.json, collections-cache.json, collection-items-<id>.json,
+                                     playtime-cache.json, engines-cache.json, platform-availability-cache.json
+      catalog-cache.json, product-art-cache.json, product-mapping-cache.json, sd-cache.json,
+      store-tags-cache.json, tools-cache.json
+      launchdarkly/relay-flags.json
+  compat/
+    runtime/pin-cache.json           { fetched_at_ms, version, url, sha512 } CDN Proton pin
+    runtime/GE-Proton11-14/          Proton runtime
+    compatdata/<name>/               pfx/, pfx.lock, config_info, tracked_files, version
+  device.json
+  download/queue.json, activity.json
+  fab/placements.jsonl (+ .prev, .tmp), detect-cache/library-walk.json, listing-meta/
+  installations.jsonl, installations.jsonl.prev
+  last-played.json, recently-played.json, last-version.txt
+  logs/EpicGamesLauncher_<YYYY-MM-DD_HH-MM-SS>.log
+  playtime/journal.json
+  settings/app-settings.json, game-settings.json, window-geometry.json
+  settings/account/<accountId>/app-settings.json
+  shortcut-icons/<hash>.png
+  telemetry/session-ever-ran.marker, in-flight/, spool/seg-<ms>-<pid>-<n>.jsonl, spool/spool.lock
+  ue/custom-engines.json
+  updater/
+  CacheStorage/, WebKitCache/, cookies/, databases/, localstorage/, serviceworkers/,
+  mediakeys/, deviceidhashsalts/, resourcemonitorthrottler/, hsts-storage.sqlite   WebKitGTK stores
+~/.cache/com.epicgames.eglv2/
+  images/_index.json, images/<md5>.jpg
+  images/heroes/_index.json, images/heroes/<sha1>.jpg
+  heroes/<sha1>.jpg
+```
+
+Fab files under `fab/` are described in [Fab Local Data](Fab/LocalData.md).
+
+`api.json` ([Install API](InstallApi.md)) is written to the data dir while the launcher runs. Install records keep `"platform": "Windows"` for Proton titles and Unix paths in `dir` (`/home/<user>/Games/Fortnite`).
+
+| Windows | Linux |
+| ------- | ----- |
+| `%LOCALAPPDATA%\com.epicgames.eglv2\` | `~/.local/share/com.epicgames.eglv2/` |
+| `images\`, `heroes\` in the data dir | `~/.cache/com.epicgames.eglv2/` |
+| `EBWebView\` (WebView2) | WebKitGTK stores in the data dir (list above) |
+| Credential Manager `com.epicgames.eglv2.<env>` | System keyring (`auth::keyring_gate`, `EGLV2_FORCE_KEYRING`; backend not confirmed, see [Token Storage](Auth/TokenStorage.md)) |
+| `C:\Users\<user>\Epic Games` default install folder | `~/Games` |
+| ARP entry `EpicGames-<appName>` | none |
+| v1 data under `%PROGRAMDATA%\Epic` | `$XDG_DATA_HOME/Epic` (`~/.local/share/Epic`, candidate `linux_xdg_data`; see [V1 Import](Library/V1Import.md)) |
+| | `compat/` Proton runtimes and prefixes |
+| | `$XDG_RUNTIME_DIR/com.epicgames.eglv2-data-removal/` (`handoff.json`, `sweep.lock`) |
+
+## Remove launcher data (0.137)
+
+Settings > "Remove launcher data" ("Signs you out and resets the launcher to a first run"; `eglv2_lib::data_removal`). The launcher stays installed.
+
+1. `get_launcher_data_removal_preview` returns `LauncherDataRemovalPreview`:
+
+```json
+{
+  "refusals": [],
+  "removed": [
+    { "kind": { "kind": "dataRoot" }, "path": "/home/<user>/.local/share/com.epicgames.eglv2", "entryName": null },
+    { "kind": { "kind": "credential", "credential": { "kind": "sessionToken", "environment": "prod" } }, "path": null, "entryName": "com.epicgames.eglv2.prod" }
+  ],
+  "kept": [],
+  "content": [
+    { "kind": "game", "title": "Fortnite", "path": "/home/<user>/Games/Fortnite", "sizeBytes": 98765432100 }
+  ],
+  "packageRemoval": null
+}
+```
+
+_Shape from client (frontend mock data, Linux paths substituted)._
+
+| Field | Values |
+| ----- | ------ |
+| `removed[].kind.kind` | `dataRoot`, `artCaches`, `browserData`, `appPreferences`, `fabLibrary`, `autostartEntry`, `credential` (`sessionToken` + `environment`, `proofOfPossessionKey`) |
+| `kept[].reason` | `isolatedRun`, `outsideDataRoot` |
+| `content[].kind` | `game`, `app`, `engine`, `fabLibrary`, `compatPrefix`, `orphanCompatPrefix` |
+| `refusals[]` | `gameRunning`, `editorRunning`, `savesSyncing` (with `appId`, `title`), `isolatedOnDefaultRoot`, `sweepRunning` |
+| `packageRemoval` | `deb` (`debCommand`), `appImage` (`appImagePath`), else null |
+
+2. `remove_launcher_data { deleteContent, surface }` ("Remove and exit"; "Also delete my games, apps and other content listed below"). Errors `LAUNCHER_DATA_REMOVAL_REFUSED`, `LAUNCHER_DATA_REMOVAL_ISOLATED_DEFAULT_ROOT`, `LAUNCHER_DATA_REMOVAL_IN_PROGRESS`.
+3. The launcher signs out, stops its work, writes a hand-off (`handoff.json`: `version`, `parentPid`, `dataRoot`, `artCacheRoot`, `extraRoots`, `home`, `defaultInstallDir`, `toolsInstallDir`, `keptUnderRoot`, `choice` (`keep` / `delete` + `keptDirs`), `isolated`, `savedStateDir`, `preferencesPlist`, `bundleId`) and exits; a sweep deletes the paths after the parent is gone and records `SweepResult` (`version`, `left`, `abandoned`, `parentOutlivedWait`). Kept games can be adopted again by the [install scan](Library/V1Import.md) (inferred).
+
+Paths are confined: nothing outside the data root, the art cache and the listed content is removed (`data_removal::confine`, `LauncherData.ConfinementRefused`; reasons `no_parent`, `ancestor_of_data_root`, `default_install_dir`, `tools_install_dir`, `outside_allowed`, `unresolvable`). A launcher started with isolated credentials only removes its own data folder.
+

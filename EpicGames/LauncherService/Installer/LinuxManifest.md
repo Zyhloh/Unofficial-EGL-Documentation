@@ -2,6 +2,8 @@
 
 Pinned Proton runtime and Linux installer metadata. Fetched by the Linux build before running Windows games through Proton (`install_proton_runtime`, `proton-runtime-required-event`); the launcher can override the pin with `EGL_PROTON_PIN`.
 
+The file is the old launcher's (EGLv1 under Proton) installer manifest: `script_url` is `install_linux.sh`, which installs `EpicGamesLauncherInstaller.exe` into a Proton prefix under `$XDG_DATA_HOME/epicgameslauncher`. The 0.137 Linux build reads only the `proton_*` keys and keeps its built-in pin when the file's pin is older (`EGLv1's Proton pin is older than the built-in one; keeping the built-in cdn=GE-Proton10-34`, built-in `GE-Proton11-14`); the result is cached in `compat/runtime/pin-cache.json`. See [Linux](../../../Launcher/Linux.md#runtime).
+
 URL: https://launcher-public-service-prod06.ol.epicgames.com/launcher/api/installer/download/linux-manifest.txt \
 Method: GET \
 Auth Required: No
@@ -12,7 +14,7 @@ Responds `303 See Other` to a versioned file on `epicgames-download1.akamaized.n
 
 _Example Response_
 
-`text/plain`, `key=value` lines (captured 2026-10-14):
+`text/plain`, `key=value` lines (captured 2026-10-14; same content 2026-12-18):
 
 ```
 # Author-controlled fields. script_url/script_sha512/egl_installer_url/egl_installer_sha512

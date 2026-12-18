@@ -6,7 +6,7 @@ Rust modules: `eglv2_lib::api::{library, catalog, collections, store_tags}`, `eg
 
 ## Data model
 
-- **Library item** (`LibraryItem`): `relationshipId` (`{namespace}:{catalogItemId}:{appName}`), `appId` (`{ namespaceId, itemId, appName }`), `recordType` (`APPLICATION` / `SUBSCRIPTION`), `acquisitionDate`, `tags`, `owned`. Comes from [Library Items](../../EpicGames/LibraryService/Library/Items.md). It carries no catalog data.
+- **Library item** (`LibraryItem`): `relationshipId` (`{namespace}:{catalogItemId}:{appName}`), `appId` (`{ namespaceId, itemId, appName }`; 0.137 adds `sublabel`, empty for library items, `AppId::with_sublabel`, use not resolved), `recordType` (`APPLICATION` / `SUBSCRIPTION`), `acquisitionDate`, `tags`, `owned`. Comes from [Library Items](../../EpicGames/LibraryService/Library/Items.md). It carries no catalog data.
 - **Catalog item** (`CatalogItem`): title, key images, categories, release info, `mainGameItem`, custom attributes, DLC list, EULA ids. Comes from [Catalog Bulk Items](../../EpicGames/CatalogService/Catalog/BulkItems.md) and is keyed by `appId.itemId`.
 - A library item is joined to its catalog item by `itemId`. Add-ons point at their parent through `mainGameItem` ("... is an add-on of catalog item ..."); a cycle in those links is treated as "no parent".
 
@@ -18,6 +18,8 @@ Rust modules: `eglv2_lib::api::{library, catalog, collections, store_tags}`, `eg
 4. The frontend `library-bundle` query (TanStack Query, `staleTime` 5 min, `gcTime` 1 h, `offlineFirst`) consumes that promise; if it is missing or rejects it calls `get_library_full_bundle`.
 5. While the catalog is slim the query refetches on window focus; otherwise only after 30 min. `get_library_full_bundle` waits for auth (`Library.BundleAuthPending` / `BundleAuthReady` / `BundleAuthTimedOut`), then returns the cached library ("Returning cached library (full bundle)") or waits for the first refresh ("No library cache, waiting for refresh"), plus the full catalog and cached collections (`Library.BundleStepsTimed` logs per-step timings).
 6. When the authoritative refresh finishes, the backend pushes `library-updated-event` and `catalog-updated-event`; the frontend swaps them into the bundle.
+7. Platform availability: `incompatibleOnPlatform` / `pendingOnPlatform` / `availabilityFailures` come from paced [Batch App Info](../../EpicGames/LauncherService/Assets/AppInfo.md) calls for the host platform (`platform-availability-event`). On the Linux build the probe is `platform/Linux`, which answered `[]` for 20 titles on 2026-12-18; titles fall back to the Windows build under Proton ([Linux](../Linux.md#builds-and-platforms)).
+8. 0.137: after the first library load an [install scan](../Library/V1Import.md) may run (first start, or when the old launcher wrote new data).
 
 ## Refresh
 

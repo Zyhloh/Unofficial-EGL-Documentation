@@ -24,6 +24,8 @@ The template is expanded with these variables, matched case-insensitively (`{app
 
 An unknown `{...}` or an empty variable makes the folder unusable. The expanded path must be absolute and lie inside one of the user folders above. With Proton the same names map into the game's prefix (`drive_c/users/steamuser/...`).
 
+On the Linux build (0.137) Windows titles keep the Windows template and the variables point into the game's Proton prefix, `<data dir>/compat/compatdata/<name>/pfx/drive_c/users/steamuser/` + `Documents`, `AppData/Local`, `Saved Games` (`cloud_saves::paths::SaveHost`, `KnownFolders`; mapping inferred from the string run `drive_c`, `users`, `steamuser`, `Documents`, `AppData`, `Local`, `Saved Games` next to the variable names). `{InstallDir}` is the Unix install folder. Path matching is case-insensitive against what is on disk (`paths::match_existing_case`). Fortnite has no `CloudSaveFolder`: every pull and upload logs `result=not_supported`.
+
 Example: TerraTech's `{UserDir}/My Games/TerraTech/{EpicID}/` -> `C:\Users\<user>\Documents\My Games\TerraTech\<accountId>`.
 
 ## Include / exclude lists
@@ -70,7 +72,7 @@ Retention: the newest 3 manifests are kept, older ones deleted. A chunk is delet
 
 ## Local state
 
-`%LOCALAPPDATA%\com.epicgames.eglv2\cloud-saves\`:
+`%LOCALAPPDATA%\com.epicgames.eglv2\cloud-saves\` (Linux: `~/.local/share/com.epicgames.eglv2/cloud-saves/`, created on first use):
 
 ```
 state\<accountId>\<appName>\sync.json        {"baseline":"2026.10.15-12.17.43.manifest","lastSyncedAt":"2026-10-15T12:17:43.484532800Z"}
@@ -103,6 +105,40 @@ Rules:
 - Answers come back through `cloud_save_resolve { appId, questionId, choice }`; each side is shown as `{hasFiles, modifiedAt, sizeBytes}`.
 - Outcomes: `not_supported`, `disabled`, `skipped_offline`, `account_changed`, `nothing_to_upload`, `unchanged`, `uploaded`, `over_size_cap`, `cloud_moved`, `failed`, `up_to_date`, `pulled`, `conflict`.
 
-Progress events: `cloud-save-sync-state-event`, `cloud-save-upload-state-event`. Other commands: `cloud_save_state`, `cloud_save_open_folder`.
+Progress events: `cloud-save-sync-state-event`, `cloud-save-upload-state-event`, `cloud-save-download-event` (0.137). Other commands: `cloud_save_state`, `cloud_save_open_folder`, `cloud_save_retry`, `cloud_save_probe` and `cloud_save_stop_download` (0.137).
 
-The old launcher's per-game switches (`[<account>_Portal.SaveSync]`) and its `CloudCache` baseline are imported once, so the first sync does not treat every file as new.
+`cloud_save_state` (0.137 shape): `{ available, globalEnabled, game: { supported, enabled }, statuses: [{ appId, status }], downloads: [CloudSaveDownload] }`. Sync results (`CloudSaveSyncResult`) include `failed`, `pulled`, `offline`, `unavailable`, `stoppedGlobal` and an up-to-date / conflict value (truncated in the serializer).
+
+## Background download (0.137)
+
+A pull can run in the background and outlive the launch (`eglv2_lib::cloud_saves::background`, flag `cloud-saves-background-download`, `false` on 2026-12-18). `cloud-save-download-event` carries `CloudSaveDownload`:
+
+```json
+{
+  "appId": { "namespaceId": "<namespace>", "itemId": "<itemId>", "appName": "<appName>" },
+  "phase": "downloading",
+  "doneBytes": 12582912,
+  "totalBytes": 52428800,
+  "secondsLeft": 8,
+  "ended": null,
+  "background": true,
+  "pause": null
+}
+```
+
+_Shape from client._ `phase`: `queued`, `checking`, `downloading`, `paused`, `waitingToApply`, `applying`. `pause`: `{ reason: diskFull / network, neededBytes }` ("Save download paused. Not enough disk space (needs about {{size}})"). `ended`: `applied`, `stopped`, `conflict`, `failed`, `upToDate`.
+
+- Play pressed while the save is still downloading: "Your saves are still downloading" with `keepDownloading` / `playAnyway` (rememberable per game, `rememberedLaunchChoices.playAnyway`, see [Game Launch](GameLaunch.md#remembered-launch-choices)); with no local saves the warning is "If you play now, the game starts without your progress."
+- Played while downloading: decision kind `playedWhileDownloading` ("You played with this device's saves"): keep local (replaces the cloud saves, stops the download) or cloud (used as soon as it arrives).
+- `cloud_save_stop_download { appId }` stops it ("Stop download" on the detail page).
+- Download speed can be capped from the command line (`command_line::cloud_save_download_limit_kbps`; option name not resolved).
+
+`CloudSaveDecision` kinds in 0.137: `conflict`, `pullFailed`, `exitConflict`, `syncConflict`, `stillDownloading` (with `localHasSaves`), `playedWhileDownloading`. Choices (`CloudSaveChoice`): `useLocal`, `useCloud`, `cancelLaunch`, `retry`, `playAnyway`, `later`, `keepDownloading`.
+
+## Probe
+
+`cloud_save_probe { appId }` (developer) checks the whole chain without syncing and returns `CloudSaveProbeReport`: `host`, `slug`, `supported`, `saveFolder`, `listResult`, `manifests`, `newestManifestResult`, `newestManifestFiles`, `newestManifestChunks`, `savedManifest`, `linkResult`, `linksRequested`, `linksReturned`, `linkHost`, `accountFolders`, `accountFiles` (`CloudSaves.Probe.*`). It lists the account's save folders and asks for links, both read-only.
+
+## v1 import
+
+The old launcher's per-game switches (`[<account>_Portal.SaveSync]`) and its `CloudCache` baseline are imported once, so the first sync does not treat every file as new (`eglv2_lib::cloud_saves::v1_import`: `per_game_switches`, `import_baselines`, `newest_manifest`; v1 saves root under `LOCALAPPDATA`).

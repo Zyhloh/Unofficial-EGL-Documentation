@@ -101,3 +101,5 @@ Applying the dialog calls the IPC command `set_app_configuration { parentAppId, 
 ## Unreal Editor for Fortnite
 
 UEFN (`Fortnite_Studio`, categories `addons/launchable`, `software`) is a Fortnite add-on with the same `buildVersion` as Fortnite, Get Asset v2 `metadata.installationPoolId: "FortniteInstallationPool"`, and custom attributes `AdditionalCommandLine: -epicapp=Fortnite`, `IgnoreMainGameGateKeeper: true`, `DlcProcessNames: UnrealEditorFortnite-Win64-Shipping.exe,CrashReportClientEditor.exe,urc.exe`. Its launch executable is `FortniteGame/Binaries/Win64/UnrealEditorFortnite-Win64-Shipping.exe` inside the Fortnite folder.
+
+Since 0.137 the install dialog turns on by default the add-ons that share the parent's installation pool (`get_dlc_installation_pools`); see [Install and Update](../Flows/InstallAndUpdate.md#add-on-installation-pools-0137).

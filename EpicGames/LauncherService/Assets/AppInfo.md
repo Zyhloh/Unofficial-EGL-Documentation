@@ -81,3 +81,5 @@ _Example Response (400, bare array body)_
 ```
 
 Errors are logged as `Batch app info fetch failed: HTTP ..` / `Failed to parse batch app info` (`Download.BatchAppInfoFetch`). For availability, 401 / 403 / 429 / unreachable / unreadable responses become separate `NotEstablished` reasons; a 429 stops the sweep (`Availability probe rate-limited; stopping sweep`).
+
+The Linux build (0.137) probes with `platform` = `Linux`. Live 2026-12-18: 20 owned titles including Fortnite, `200 []` (no Linux builds); the same request with `Windows` for 5 of them returned 5 elements. Titles answered with nothing are treated as Windows titles to run through Proton ([Linux](../../../Launcher/Linux.md#builds-and-platforms)).

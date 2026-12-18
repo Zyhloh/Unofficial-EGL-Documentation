@@ -105,4 +105,17 @@ The client deserializes `AssetsResponse` (`elements`), `AssetElement` (11 fields
 - `sdMetaHash` + `buildVersion` are the revalidation key for the cached selective-download info (`sd-cache.json`).
 - `metadata.hasDependencyConfig: true` means an [Artifact Dependency Config](../ArtifactDependencies/GetConfig.md) exists for this build; without it that endpoint returns 404.
 
+`platform` = `Linux` for a title without a Linux build (Fortnite, 2026-12-18):
+
+```json
+{
+  "errorCode": "errors.com.epicgames.launcher.download_info_not_found",
+  "numericErrorCode": 30006,
+  "originatingService": "launcher-service",
+  "intent": "prod"
+}
+```
+
+_Example Response (404; `errorMessage` omitted)._ The Linux launcher requests `platform/Windows` for such titles.
+
 See [Install and Update](../../../Launcher/Flows/InstallAndUpdate.md).

@@ -71,3 +71,5 @@ Same `AssetsResponse` shape as [Get Asset (v2)](GetAssetV2.md). It returns two e
 ```
 
 `labelName` comes back as `Live-Krampus-Windows`. The old launcher element has four mirrors (Google, CloudFront, Akamai, Fastly; two shown) and a `metadata.status`. The content element has three mirrors and no `metadata`.
+
+Re-checked 2026-12-18: same shape, build versions `20.3.13-61661530+++UE5+Release-Distro-5.5-Windows` (EpicGamesLauncher) and `++UE5+Dev-Distro-5.5+prod-CL-61690492-Windows` (content). `platform/Linux` answers `404 errors.com.epicgames.launcher.download_info_not_found` (30006); the partner client hand-off is Windows only.

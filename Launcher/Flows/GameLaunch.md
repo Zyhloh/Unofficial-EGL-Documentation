@@ -1,6 +1,6 @@
 # Game Launch (auth part)
 
-Games never get the launcher's token. `launch_game` mints a one-time exchange code and passes it on the command line, like the old launcher. Code: `sub_140B386E0` (launch), `sub_140F54030` (argument builder), `eglv2_lib::auth::exchange_code_cache` (prefetch).
+Games never get the launcher's token. `launch_game` mints a one-time exchange code and passes it on the command line, like the old launcher. Code: `sub_140B386E0` (launch), `sub_140F54030` (argument builder), `eglv2_lib::auth::exchange_code_cache` (prefetch) in the 0.115 Windows build; in 0.137 `eglv2_lib::commands::games` (`launch_game`), `eglv2_lib::child_launch` (spawn, `launcher_owned`, `arg_conflicts`), `eglv2_lib::launch_code` (exchange code at launch).
 
 ## Exchange code
 
@@ -61,6 +61,40 @@ A launch built by the [Download Client](../Library/DownloadClient.md) without `-
 ## Launcher-reserved arguments
 
 Before merging, user / catalog args whose name matches a launcher-owned argument are dropped (`Launch.LauncherOwnedArgDiscarded`, `sub_14055AD90`): `EpicPortal`, `epiclocale`, `epicsandboxid` always; `AUTH_LOGIN`, `AUTH_PASSWORD`, `AUTH_TYPE` when an exchange code is passed; `epicusername`, `epicuserid`, `named_pipe`, `epicovt`, `epicdeploymentid` when the launcher sets them. Deep-link forwarded args additionally refuse `auth_eglv2`, `epicapp`, `epicenv` and the names above (`DeepLink.ArgNotAllowed`) and must match the catalog's `AllowUriCmdArgsSanitized` regex.
+
+## Linux
+
+0.137 Linux build, Fortnite through Proton (`Launch.GameSpawning`, 16 arguments):
+
+```
+~/Games/Fortnite/FortniteGame/Binaries/Win64/FortniteBootstrapper.exe -obfuscationid=<id> -eglv2 '-eglv2apipath="Z:\home\<user>\.local\share\com.epicgames.eglv2\api.json"' -AUTH_LOGIN=unused -AUTH_PASSWORD=<exchange code> -AUTH_TYPE=exchangecode -epicapp=Fortnite -epicenv=Prod -EpicPortal -epicusername=<displayName> -epicuserid=<accountId> -epiclocale=en '-named_pipe=<accountId>\Fortnite' -src=12 -pl=01 -epicsandboxid=fn
+```
+
+- The executable is wrapped in Proton (`proton waitforexitandrun`), see [Linux](../Linux.md#wrapped-launch). Before the spawn: Proton runtime gate (`PROTON_RUNTIME_MISSING`, "One-time setup"), Fortnite gates (`fortnite-linux-unavailable`, EAC readiness), cloud save pull.
+- `-eglv2apipath` carries the Wine `Z:` path of `api.json` (`install_api::launch_flags::unquote_api_path_for_wine`). The quotes in the log line are the logger's shell quoting.
+- The manifest launch command (`-obfuscationid=...`) comes first, before `-eglv2`; 0.115 on Windows put it after `-eglv2apipath`. Only seen on Linux; whether 0.137 on Windows changed the same way is not confirmed.
+- `-named_pipe` is still passed for `fn`, though no pipe server exists on the launcher side.
+- `-eglv2` / `-eglv2apipath` supplied by the catalog, the manifest or user args are dropped; the launcher's own copy wins ("Dropping a reserved EGLV2 install-API launch flag supplied by configuration; the launcher's own flags are authoritative", `InstallApi.SmuggledLaunchFlagDropped`, `InstallApi.DuplicateLaunchFlagDropped`).
+- Fortnite's bootstrapper is an Easy Anti-Cheat bootstrapper, so its exit code is not the game's (`Launch.AntiCheatBootstrapper`); the session ends as `result=unobservable`.
+
+## Launch without sign-in
+
+When no exchange code can be minted (Epic unreachable, session expired), `launch-auth-unavailable-event` asks the player: `retry`, `playOffline`, `signIn` (expired session) or `cancel`. The launcher waits up to `launch-code-wait-seconds` (flag, `30` on 2026-12-18) for a code (`eglv2_lib::launch_code`, `Launch.ExchangeCodePolicy required=true`). Play offline starts the game without the `-AUTH_*` arguments (inferred from the 0.115 fallback, `Failed to get exchange code, launching without auth`).
+
+## Remembered launch choices
+
+0.137 lets the player tick "Remember my choice for this game" on two prompts; the answers are stored per game in `game-settings.json` `rememberedLaunchChoices` (`RememberedLaunchChoices`).
+
+| Choice | Prompt |
+| ------ | ------ |
+| `playOffline` | Launch without sign-in (above) |
+| `playAnyway` | Cloud save pull failed or saves still downloading ([Cloud Saves](CloudSaves.md#background-download-0137)) |
+
+IPC: `get_remembered_launch_choices { appId }` returns `{ playAnyway, playOffline }`; `set_remembered_launch_choice { appId, choice, remembered }`. The game's detail page offers a reset that sets both to `false` (`Launch.RememberedChoiceResetFailed` on error).
+
+## Fortnite on Linux
+
+Before install or launch of a Fortnite-family item the launcher checks Easy Anti-Cheat readiness and the `fortnite-linux-unavailable` flag; see [Linux](../Linux.md#fortnite-anti-cheat-readiness).
 
 ## Cabined accounts
 

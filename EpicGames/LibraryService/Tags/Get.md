@@ -4,7 +4,7 @@ Localized store tag dictionary for one tag group. Library records carry tag ids 
 
 URL: https://distro-gateway-prod.ol.epicgames.com/library/api/public/tags \
 Method: GET \
-Auth Required: Yes (`library:public:tags READ`; a user token of the `egs-desktop` client `c85f4c6238b04d3399bc0080e83b83fc` has it, a `launcherAppClient2` token does not)
+Auth Required: Yes (`library:public:tags READ`; a user token of the `egs-desktop` client `c85f4c6238b04d3399bc0080e83b83fd` has it, a `launcherAppClient2` token does not)
 
 ## Query Parameters
 `groupName`: Tag group, see table <br/>
