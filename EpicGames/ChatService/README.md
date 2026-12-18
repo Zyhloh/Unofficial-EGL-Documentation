@@ -87,3 +87,5 @@ The realtime `NEW_MESSAGE` is nested, unlike the flat history entries of [Get Me
 ```
 
 Examples of the others: `NEW_INVITE` in [Add Members](Conversations/AddMembers.md), `TITLE_CHANGE` in [Update Title](Conversations/UpdateTitle.md), `MESSAGE_READ` in [Update Last Read](Users/UpdateLastRead.md), `MEMBERS_JOIN` and `INVITE_REJECTED` in [Update Invite Status](Conversations/UpdateInviteStatus.md), `MEMBERS_LEFT`, `CONVERSATION_DEACTIVATED` and `CONVERSATION_DELETED` in [Leave Conversation](Conversations/LeaveConversation.md#events). The full list of types the overlay handles is in [Epic Connect](../../Launcher/Social/Connect.md#message-types-handled).
+
+0.137 check (overlay `8a25a5dd...`, 2026-12-18): base URL and routes unchanged; [Get Summary](Users/GetSummary.md) answered 200 live (`conversationCount`, `unreadMessages`, `unreadPendingInvites`, `hasMoreUnreadMessages`, `hasMoreUnreadPendingInvites`). Overlay `8a25a5dd...` adds telemetry `eos.social.textmessage-read` (`ConversationType`, `ConversationId`, `MessageId`, ...).

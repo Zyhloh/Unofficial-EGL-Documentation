@@ -24,3 +24,5 @@ Endpoints used by eglv2:
 - [SDK/SOComplete](SDK/SOComplete.md) - `POST /emerald/v1/so/complete`
 
 `POST /emerald/v1/init` and `POST /emerald/v1/complete` (routes `InitUpload` / `CompleteUpload`) are the product-user-id variants of the SDK pair; eglv2 never has a product user id, so they are not used.
+
+0.137 check: overlay `8a25a5dd...` uses the same `/emerald/v1/text/upload` route; EOS SDK `1.20.4430.0` still holds `/emerald/v1/so/init`, `/emerald/v1/so/complete`, `/emerald/v1/init` (static only, not sent live).

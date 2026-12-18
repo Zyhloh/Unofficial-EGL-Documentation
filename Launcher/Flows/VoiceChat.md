@@ -244,7 +244,7 @@ Strip the 72-byte trailer from incoming payloads before decoding. Mute / deafen:
 
 ## How EGL does it
 
-1. Launcher signs the SDK in: exchange code -> `EOS_Auth_Login`, EG1 token pushed with `EOS_Auth_SetAccessTokenOverride`. The SDK announces the overlay URL and its bridge scripts; the launcher loads the overlay in the `social` WebView2 and exposes host object `eosBridge`. See [Native Bridge](../Voice/NativeBridge.md).
+1. Launcher signs the SDK in: exchange code -> `EOS_Auth_Login`, EG1 token pushed with `EOS_Auth_SetAccessTokenOverride`. The SDK announces the overlay URL and its bridge scripts; the launcher loads the overlay in the `social` WebView2 and exposes host object `eosBridge` (0.137 Linux: WebKitGTK script message handler `eosBridge`). See [Native Bridge](../Voice/NativeBridge.md).
 2. Overlay connects to Epic Connect and receives `core.connect.v1.connected` `{ connectionId }` (`epicConnectId`).
 3. Overlay loads party state ([Get Parties Summary](../../EpicGames/PartyService/Users/GetUserSummary.md)) and voice settings ([Query User Settings](../../EpicGames/SOCSService/Settings/QueryUserSettings.md) -> `update-voice-settings` to the SDK).
 4. Party created or joined ([Create Party](../../EpicGames/PartyService/Parties/CreateParty.md), [Join Party](../../EpicGames/PartyService/Members/JoinParty.md), [Join Group Party](../../EpicGames/PartyService/Groups/JoinGroupParty.md), [Send Party Invite](../../EpicGames/PartyService/Invites/SendInvite.md), [Send Join Request](../../EpicGames/PartyService/JoinRequests/SendJoinRequest.md)).
@@ -266,6 +266,8 @@ Strip the 72-byte trailer from incoming payloads before decoding. Mute / deafen:
 12. Leave voice / party: `disconnect-party-voice-room` -> SDK `disconnect-voice-room` (`user_left`) + Update Member Meta (`active_in_party_voice_room: false`); leaving the party is [Leave Party](../../EpicGames/PartyService/Members/LeaveParty.md). Voice also drops when eligibility turns `no:*`, when another device claims voice, or when the party is left / disbanded.
 13. Analytics: the SDK emits a party-leave row via `EOS_PartyFeature_AddNotifyLeaveAnalytics`; the launcher correlates it with the Epic Connect member-exit event (`telemetry::party_leave`).
 14. Reporting (optional): [Moderation](../Voice/Moderation.md).
+
+0.137 (EOS SDK `1.20.4430.0`, overlay `8a25a5dd...`): the flow above is unchanged. The Party Service, Public Key Service and RTC routes, the SDK intents (`connect-voice-room`, `update-session-info`, `update-voice-settings`, ...) and the signaling message names are the same; the overlay adds telemetry `eos.social.party-joinability` and `eos.social.party-dismiss`. Static only; no 0.137 voice session was captured.
 
 ## States and events (EGL)
 

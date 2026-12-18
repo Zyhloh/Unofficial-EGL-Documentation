@@ -109,6 +109,7 @@ The connection id format is `<16 hex>-<8 hex>-<8 hex>-<16 hex>-<8 hex>`. Fortnit
 | `social.chat.v1.INVITE_REJECTED` | `conversationId`, `rejectedBy`, `msgId`, `time`, `isReportable` |
 | `social.chat.v1.CONVERSATION_ACTIVATED` / `CONVERSATION_DEACTIVATED` | `conversationId`, `parentConversationId` |
 | `social.chat.v1.NEW_CHILD_CONVERSATION_CREATED` | `parentConversationId`, `childConversationId`, `members`, `msgId`, `time` |
+| `com.epicgames.social.interactions.notification.v2` | Added in overlay `8a25a5dd...`. `interactions[].{fromAccountId,toAccountId,happenedAt,newTotalScore.total}`; the other account of each pair gets its interaction score updated (friend sort order), entries without `newTotalScore` are skipped. Same data as [Get Aggregated](../../EpicGames/InteractionsService/Interactions/GetAggregated.md) |
 | `socialban.v1.BAN_APPLIED` | `account_id`, `starts_at`, `ends_at`, `duration_s`, `name.features`, `acked`. The app immediately calls [Acknowledge Ban](../../EpicGames/SocialBanService/Bans/AcknowledgeBan.md) |
 | `socialban.v1.BAN_ACKED` / `BAN_LIFTED` | same shape |
 | `k3s.v1.PARENT_LIMITS_CHANGED` | `productIds` (must contain `prod-fn`), `originalEventSentAt`, `settings[].{namespace,settingName,parentLimit}` |

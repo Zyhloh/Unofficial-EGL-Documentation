@@ -157,3 +157,5 @@ _Example `party.v2.INVITE_CREATED`_
 A Fortnite member has two connections: `<id>#sub-eas-private-<n>` (`meta { platform, game }`, used as `active_voice_connection`) and `<id>#sub-eas-<n>` (`meta {}`, seen in `MEMBER_CONNECTED`).
 
 The launcher (Rust, `src\social\party_leave.rs`) also consumes `party.v2.MEMBER_LEFT` (`VOLUNTARY`), `MEMBER_KICKED` (`KICKED`), `MEMBER_EXPIRED_AFTER_DISCONNECT` (`DISCONNECTED`), `MEMBER_EXPIRED_PARTY_DISBANDED` (`DISBANDED`) and `MEMBER_EXPIRED_IN_SOLO_PARTY` from its own Epic Connect client, for party-leave analytics.
+
+0.137 check (overlay `8a25a5dd...`, 2026-12-18): base URL and routes unchanged; [Get Parties Summary](Users/GetUserSummary.md) answered 200 live (`{"invites":[],"join_requests":[]}`). Overlay `8a25a5dd...` adds telemetry `eos.social.party-dismiss` and `eos.social.party-joinability` (built from the party, `joinability` and `previousJoinability`).

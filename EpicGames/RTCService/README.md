@@ -19,3 +19,5 @@ EOS SDK `1.19.4230.0-57929184@LauncherV2` (shipped as `EOSSDK-Win64-Shipping.dll
 | `RemoveParticipant` | DELETE | `/v1/:deploymentId/room/:roomId/participants/:puid` | [Kick Participant](Room/KickParticipant.md) |
 
 The voice media itself does not go over REST. The SDK opens a websocket control channel to the room's `client_base_url` and runs WebRTC; see [RTC Signaling](../../Launcher/Voice/RTCSignaling.md) and [Media](../../Launcher/Voice/Media.md).
+
+0.137: EOS SDK `1.20.4430.0-61418765@LauncherV2` (Linux `libEOSSDK-Linux-Shipping.so`) holds the same two route templates as UTF-16 strings, `/v1/{deploymentId}/room/{conferenceId}` and `/v1/{deploymentId}/room/{conferenceId}/participants/{puid}`. Static only.

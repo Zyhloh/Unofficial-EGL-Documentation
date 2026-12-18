@@ -5,6 +5,8 @@ The overlay talks to the launcher only through globals injected into the `social
 1. `social-bridge.js` (launcher, embedded in the exe): `window.ue.social`, `window.ue.common`, `window.ue.launcher`, each method proxied to a Tauri command over `window.__TAURI_INTERNALS__.invoke`.
 2. EOS SDK overlay bridge (injected after it, `EOSOverlayCommonJS`): merges camelCase methods onto the same `window.ue.social` object: `getNextChanges`, `getNextNotifications`, `getFeatures`, `sendIntent`, `getVersion`, `getCodeVerifier`, `verifyIntent`, `sanitizeStrings`.
 
+On Linux (0.137) the SDK layer reaches native code through a WebKitGTK script message handler `eosBridge` instead of the WebView2 host object, see [Native Bridge](../Voice/NativeBridge.md). The method set is the same.
+
 Remote access is granted by the capability `social-bridge-remote` (`webviews: ["social"]`, `remote.urls: ["https://api.epicgames.dev", "https://api-gamedev.ol.epicgames.net"]`, 32 commands + `core:event:allow-listen`). The `social-chat` popup gets only `social_webview_console_log`.
 
 ## Bridge selection
@@ -47,12 +49,18 @@ The app checks `window.ue.social.getNextChanges && window.social.broker` (`isUni
 
 | Method | Tauri command | Notes |
 | --- | --- | --- |
-| `common.getsignedinuser()` | `bridge_get_signed_in_user` | `accesstoken` is used as the elevated bearer for every REST/GraphQL call |
+| `common.getsignedinuser()` | `bridge_get_social_user` (0.137), `bridge_get_signed_in_user` before | `accesstoken` is used as the elevated bearer for every REST/GraphQL call. Since 0.137 the social webview gets a reduced user: `userid`, `displayname`, `accesstoken` only (no email, country or partner links) |
 | `common.launchexternalurl(url)` | none | `window.open(url)` after checking `https:` and host `epicgames.com` / `epicgames.dev` / `epicgames.net` (+ subdomains) |
 | `launcher.showsocial()` | `social_bridge_show_social` | |
 | `launcher.hidesocial()` | `social_bridge_hide_social` | no-op on macOS, `InvalidState` on Windows/Linux; also bound to Esc |
 | `launcher.issocialvisible()` | `social_bridge_is_social_visible` | |
 | `launcher.socialvisibilitychanged(cb)` | event `social-window://visibility-changed` | fires a synthetic `cb(true)` on subscribe |
+
+Added in 0.137:
+
+- `window.close()` on the panel document is replaced (`__eglv2PanelCloseShim`) by `social_bridge_panel_close_requested`: the launcher rebuilds the panel through the SDK instead of closing the webview.
+- `social_panel_size_settled`, `social_dock_state`, `social_focus_undocked_panel`, `social_chat_focus_self`, `social_avatar_start` (shell side, [Avatars](Avatars.md)).
+- `social-bridge-remote` can be re-scoped to the origin of an EG Staff "Social overlay build" override, so a staff build still gets the bridge.
 
 Other commands used by the injected scripts: `social_webview_console_log` (`{ level, message }`), `bridge_notify_content_painted` (`{ label: "social" }`), `social_bridge_focus_launcher` (`{ direction: "forward" | "backward" }`), `bridge_take_pending_focus_entry` (returns `first` / `last`).
 

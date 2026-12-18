@@ -14,6 +14,8 @@ Media (SDP / ICE / DTLS / RTP) is on [Media](Media.md), audio packet signing on 
 | Media | libwebrtc (`ThirdParty\WebRTC\7204`), one `PeerConnection` per room, Opus, DTLS-SRTP, RTP/RTCP mux |
 | Audio I/O | XAudio2 (render) and RtAudio (capture) through `FRTCAudio`, WebRTC APM (AEC3 / NS / AGC1 or AGC2) |
 
+0.137 Linux (EOS SDK `1.20.4430.0-61418765@LauncherV2`, `libEOSSDK-Linux-Shipping.so`): same `LibRtc` classes and control channel (`FLwsWebSocket`, libwebsockets). Media is libwebrtc `webrtc_full_source_5414`. Audio I/O goes through a statically linked SDL audio layer with ALSA, PulseAudio (`pa_stream_connect_record`) and OSS (`/dev/dsp`) backends under `FRTCAudio` / `FMercuryOutputStream`; XAudio2 and RtAudio are not in the Linux library. Every control message name on this page (`join`, `join_res`, `join_update`, `subscribe`, `user_joined`, `kick_user`, `mute_audio`, `audio_only`, `network_status`, `speaking_self_only`, `signed_audio`, `signed_public_key`, `reserved_audio_streams`, `ras_csrc`, `unified_plan`, `rtcp_rsize`, `new_audio_only_reasons`, `dtx`) is present in 1.20 as a UTF-16 string; `dominant_speaker` was not found as a literal. Static only, no Linux voice session was captured. `device.online_platform_type` on Linux was not captured.
+
 ## Connection
 
 - Open `client_base_url` unchanged (`wss://signaling-service-prod.<region>.live.rtcp.on.epicgames.com/ws?ms=...&p=epicparty&t=...`). No extra headers or subprotocols needed.

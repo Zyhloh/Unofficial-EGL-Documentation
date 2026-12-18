@@ -1,6 +1,6 @@
 # Voice - Native Bridge
 
-How voice traffic crosses from the social overlay page into the EOS SDK inside `EpicGamesLauncher.exe`. The general bridge (`window.ue.*`, `social_bridge_*` commands, unified vs legacy mode, notification channel) is in [Social Bridge](../Social/Bridge.md); this page covers the voice-specific parts and the SDK transport on Windows.
+How voice traffic crosses from the social overlay page into the EOS SDK inside `EpicGamesLauncher.exe`. The general bridge (`window.ue.*`, `social_bridge_*` commands, unified vs legacy mode, notification channel) is in [Social Bridge](../Social/Bridge.md); this page covers the voice-specific parts and the SDK transport on Windows and Linux.
 
 ## Transport (Windows)
 
@@ -34,6 +34,20 @@ The host object is a plain `IDispatch` with one method. `GetIDsOfNames` accepts 
 | 9 | `reject` | function, rejects it |
 
 Arguments 3 to 7 are the call's arguments flattened into parallel node arrays (a JSON tree as a node table), not a JSON string. The launcher rebuilds the JSON and refuses malformed input (`TooDeep`, `TooManyNodes`, `ContainerTooLong`, `StringTooLong`, `MalformedArray`; `bridge_reply: refusing a page call error=`). It then forwards `bindingId`, `name` and the JSON with `EOS_ExternalOverlay_ReportJSFunctionInvoked` and later calls `settle` / `reject` when the SDK answers. Without a connected SDK it rejects with `social bridge is not connected`. A wrong argument count returns `DISP_E_BADPARAMCOUNT`, a non-method call `DISP_E_MEMBERNOTFOUND`. The launcher also refuses to alias a binding the SDK registered under `eosBridge` (`social.panel: refusing to alias a binding the SDK registered`). The SDK's script text that builds these arrays is not stored as plain text in `EOSSDK-Win64-Shipping.dll` (only a small `window.eossdk.getHostProperties()` stub is).
+
+## Transport (Linux, 0.137)
+
+Same SDK callbacks, WebKitGTK instead of WebView2 (`eglv2_lib::social::linux::*`, `src/social/linux`):
+
+| Part | Linux side |
+| --- | --- |
+| SDK JS evaluation | `linux::js_forward`: `webkit_web_view_evaluate_javascript`, result converted from JavaScriptCore values (`linux::js_value_jsc`) and returned with `EOS_ExternalOverlay_ReportEvaluateJSResult` |
+| page -> SDK function call | `linux::bridge_reply`: a WebKit user content manager script message handler named `eosBridge`, connected with `script-message-with-reply-received`; the page posts the call and gets the answer through the message reply. Without a content manager: `bridge_reply: no user content manager, the page will have no bridge`; without a connected SDK it answers `social bridge is not connected` |
+| Bindings | `external_overlay::bridge_script`: `build_alias_script` builds the script that exposes the SDK's binding names in the page, `decode_call` parses a posted call, `encode_text_reply` encodes the answer. SDK callbacks are registered in `external_overlay::registration` (`on_load_url_requested`, `on_register_js_bindings_requested`, `on_evaluate_js_tracked`, `on_resolve_js_callback_requested`, `on_close_browser_requested`, `on_eject_instance_requested`) |
+| Panel ready | `linux::panel_ready::signal_ready` |
+| Chat popup focus | second handler `eglChatFocusSelf` (`linux::chat_focus`) |
+
+The flattened 9-argument `invoke` form below is the Windows `IDispatch` contract; on Linux the call is posted as JSON text (`write_json`, `decode_call`; exact message shape not recovered). The SDK side (`EOS_ExternalOverlay_*`) is the same in SDK 1.20.
 
 ## SDK login
 

@@ -1,6 +1,8 @@
 ## E3S Service - Session: Join
 
-Second step of a game-invite weblink, after [Resolve Coordinates](../Coordinates/Resolve.md) (`src\api\e3s.rs`). A failure is logged as `game-invite: weblink join failed` (`Social.Invites.WeblinkJoinFailed`). The debug command `debug_simulate_weblink_invite` stubs this call (`debug_simulate_weblink_invite: stub E3S join called session_id=`).
+Removed in 0.137 (Linux build): no E3S HTTP client is left in the binary, only the trait and a debug stub; see [E3S Service](../README.md). This page describes 0.115 (Windows).
+
+Second step of a game-invite weblink, after [Resolve Coordinates](../Coordinates/Resolve.md) (`src\api\e3s.rs`). A failure is logged as `game-invite: weblink join failed` (`Social.Invites.WeblinkJoinFailed`). In 0.115 the debug command `debug_simulate_weblink_invite` stubbed this call; in 0.137 the stub sits behind `debug_simulate_invite` (`debug_simulate_weblink_invite: stub E3S join called session_id=`).
 
 URL: https://e3s-prod.social.live.on.epicgames.com/api/v1/session/join \
 Method: POST \

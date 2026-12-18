@@ -2,9 +2,11 @@
 
 Fetched once the account is known (intent `get-user-ban-status`). If the newest ban is not acked the client immediately acks it.
 
-URL: https://social-ban-public-service-prod.social.live.on.epicgames.com/socialban/api/public/v1/:accountId \
+URL: https://api.epicgames.dev/epic/ban/v1/:accountId \
 Method: GET \
 Auth Required: Yes (Bearer elevated EG1 access token)
+
+Overlay builds up to `96211b37...` used `https://social-ban-public-service-prod.social.live.on.epicgames.com/socialban/api/public/v1/:accountId`, which still answers. Both confirmed 200 on 2026-12-18 with a `launcherAppClient2` EG1 token.
 
 ## Headers
 `Content-Type`: application/json <br/>

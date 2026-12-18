@@ -19,4 +19,6 @@ _Example Response_
 }
 ```
 
-Without a token: 401 `errors.com.epicgames.unauthorized`. The social overlay also bundles its own `fallback-avatar-eglv2-<hash>.png`.
+Still 200 on 2026-12-18 while the other routes return 403. Overlay build `8a25a5dd...` no longer calls this route (it dropped `getFallbackAvatar`, the `fetch-fallback-avatar` intent and the bundled `fallback-avatar-eglv2-<hash>.png`); build `96211b37...` did.
+
+Without a token: 401 `errors.com.epicgames.unauthorized`.

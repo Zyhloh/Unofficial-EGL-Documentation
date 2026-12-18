@@ -37,3 +37,5 @@ Per-user social overlay settings (voice devices, voice mode, push-to-talk key, c
 Scoped settings are written with `scopes: { v1Platform: <osName>, v1DeploymentId: <deploymentId> }`; unscoped ones with `scopes: {}`.
 
 Windows device ids: on save the overlay strips the WASAPI wrapper (`{0.0.0.00000000}.{<guid>}` or `{<guid>}` -> `<guid>`); on load it rebuilds `{0.0.0.00000000}.{<guid>}` for output (render) and `{<guid>}` for input (capture). See [Voice Settings](../../Launcher/Voice/Settings.md).
+
+0.137 check (overlay `8a25a5dd...`, 2026-12-18): base URL and routes unchanged; [Query User Settings](Settings/QueryUserSettings.md) answered 200 live.

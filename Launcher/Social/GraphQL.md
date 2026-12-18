@@ -78,7 +78,7 @@ query account($accountId: String) {
 }
 ```
 
-A variant selecting only `id` and `externalAuths { type externalDisplayName }` feeds the linked-accounts view. `externalAuths[].type` values mapped by the app: `epic`, `nintendo`, `psn`, `steam`, `xbl`.
+Overlay builds up to `96211b37...` also sent an app-level variant selecting only `id` and `externalAuths { type externalDisplayName }` for the linked-accounts view; build `8a25a5dd...` removed it. `externalAuths[].type` values mapped by the app: `epic`, `nintendo`, `psn`, `steam`, `xbl`.
 
 ## Search
 
@@ -105,3 +105,36 @@ query getSearchResultsByTerm($searchTerm: String, $platform: String) {
 ```
 
 Search config defaults: 1000ms debounce, 3..16 characters. `epicMutuals` is a numeric string (mutual friend count).
+
+## Age verification ID transfer
+
+Added in overlay `8a25a5dd...` (`AccountQueries-*.js`, used by `AgeVerificationDialog-*.js`). Starts an ID transfer and shows its `url` / `shortUrl` as a QR code and `code`, then polls every `pollIntervalSeconds` until `state` changes. Static only, not sent (`initiateIdTransfer` is a write).
+
+```graphql
+mutation initiateIdTransfer {
+    Account {
+        initiateIdTransfer {
+            transferId
+            state
+            url
+            shortUrl
+            code
+            pollIntervalSeconds
+            expiresAt
+        }
+    }
+}
+```
+
+```graphql
+query idTransfer($transferId: String!) {
+    Account {
+        idTransfer(transferId: $transferId) {
+            state
+            url
+            code
+            pollIntervalSeconds
+        }
+    }
+}
+```
