@@ -10,14 +10,24 @@ Auth Required: Yes (`social:gallery:media:postparty READ`; an EG1 token of the l
 `accountId`: Your account id
 
 ## Query Parameters
-`type`: `Simple` (recorded clips) or `Composite` (highlight reels) <br/>
+`type`: `Simple` (recorded clips) and/or `Composite` (highlight reels); may be sent twice <br/>
 `limit`: Page size <br/>
-`lastSeen`: Cursor, the id of the last entry of the previous page <br/>
-`favorite`: `true` to list favorites only <br/>
-`viewed`: `false` to list unseen clips only <br/>
+`lastSeen`: Cursor, the id of the last entry of the previous page (must be a valid id: `lastSeen=00000000000000000000000000000000` answers 400 `Invalid id`) <br/>
+`favorite`: `true`, only with the favorites filter <br/>
+`viewed`: `false`, only with the unseen filter <br/>
 `metadata.productId`: Filter by game <br/>
 
-Parameter names are from `list_url`; which `ClipsQuery` filter (`favorite`, `unseen`, `product_id`, `reels`) sets which parameter is inferred. The string run also holds `urls` next to `true`; its use was not recovered.
+`list_url` appends `type`, `limit`, `lastSeen`, `favorite`, `viewed`, `metadata.productId` in that order; which ones depends on `ClipsQuery` (`favorite`, `unseen`, `product_id`, `reels`) and the page cursor:
+
+| Filter | Parameters |
+| --- | --- |
+| none | `type=Simple&type=Composite` |
+| `unseen` | `type=Simple&viewed=false` |
+| `reels` | `type=Composite` |
+| `favorite` | adds `favorite=true` |
+| `product_id` | adds `metadata.productId=<id>` |
+
+`type=Simple` is sent unless `reels`; `type=Composite` is sent when `reels` or not `unseen`. `limit` is always sent, `lastSeen` only with a cursor. The shell sets `productId` only when Rocket League alone is picked (`e6bcca5b37d0457ca881aec508205542`); a Fortnite-only pick is filtered in the shell. `urls` (next to `true` in the string run) is not used by `list_url`. All the combinations above answer 200 with a desktop client token (2026-12-18); `type=Bogus` answers 400 `Invalid value provided for type parameter`.
 
 ---
 

@@ -6,4 +6,8 @@ URL: https://global-postparty.game-social.epicgames.com/automation/clip \
 Method: POST \
 Auth Required: Yes (Bearer EG1 access token)
 
-The method is inferred (see [Postparty Service](../README.md)). Not sent live (write).
+## Headers
+`X-Os-Type`: `other` (Linux build) <br/>
+`X-Client-Version`: `1` <br/>
+
+No body; the method `POST` is passed by the call site (see [Postparty Service](../README.md)). Not sent live (write).

@@ -19,7 +19,7 @@ Auth Required: Yes (Bearer EG1 access token)
 `deploymentId`: Avatars deployment, `9c9906b240c74a92a6b9100d6e4ccbd0`
 
 ## Query Parameters
-`accountId`: Optional, comma-separated friend account ids. Without it every friend is returned (18 of 18 in a live test, November 2026). The overlay sends at most 40 per request; the launcher sends `lookupBatchSize` ids per request (flag field, default not recovered)
+`accountId`: Optional, comma-separated friend account ids. Without it every friend is returned (18 of 18 in a live test, November 2026). The overlay sends at most 40 per request; the launcher sends up to `lookupBatchSize` ids per request (flag field, default 100, clamped to 1..100; the live `social-avatars` flag does not set it, 2026-12-18) and replaces the whole query with `accountId=<id>,<id>` (`Url::set_query`)
 
 ---
 

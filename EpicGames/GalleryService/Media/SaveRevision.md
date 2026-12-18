@@ -13,31 +13,31 @@ Auth Required: Yes (Bearer EG1 access token)
 `accountId`: Your account id <br/>
 `mediaId`: Id of the original clip
 
-## Body (inferred)
+## Body
 ```json
 {
-  "startTimeMillis": 1000,
-  "endTimeMillis": 9000,
   "annotations": [
     {
-      "id": "...",
-      "x": 0.5,
-      "y": 0.5,
-      "width": 0.2,
-      "height": 0.2,
-      "zOrder": 0,
-      "rotationDegrees": 0,
-      "startTimeMillis": 1000,
+      "content": { "resourceId": "BattleBus.png" },
+      "contentType": "resource",
       "endTimeMillis": 9000,
-      "contentType": "...",
-      "content": { "resourceId": "..." }
+      "height": 200,
+      "id": "...",
+      "rotationDegrees": 15.0,
+      "startTimeMillis": 1000,
+      "width": 200,
+      "x": 640,
+      "y": 360,
+      "zOrder": 0
     }
   ],
-  "clientVersion": "..."
+  "clientVersion": "egl-v2-clips-0.137.0+gee72a20",
+  "endTimeMillis": 9000,
+  "startTimeMillis": 1000
 }
 ```
 
-Key names are from `revision_body` and its annotation closure; `x` / `y` are inferred from the matching read side (`RawAnnotation`). Values are placeholders. The shell passes `startMs`, `endMs` and its sticker list (`annotations`).
+Built as a `serde_json` map (keys come out sorted). `startTimeMillis` / `endTimeMillis` are the trim points, rounded to whole milliseconds (`u64`). Per annotation (`revision_body::{closure#1}`): `x`, `y`, `width`, `height`, `startTimeMillis`, `endTimeMillis` are rounded to integers (`i64`, saturating), `rotationDegrees` is a float passed through `geometry::normalize_degrees`, `zOrder` is the annotation's index in the list handed to `revision_body` (not the shell's own `zOrder` value), `contentType` is always `resource` and `content.resourceId` is the shell annotation's `resourceId` (sticker). The shell annotation (`clips::Annotation`) has `id`, `resourceId`, `x`, `y`, `width`, `height`, `zOrder`, `rotationDegrees`, `startMs`, `endMs`. `clientVersion` is `egl-v2-clips-` + the launcher version (`postparty::edit::client_version`, `format!("egl-v2-clips-{}", version)`). The shell passes `startMs`, `endMs` and `annotations`. Values are placeholders.
 
 ---
 

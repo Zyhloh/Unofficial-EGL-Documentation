@@ -6,7 +6,11 @@ URL: https://global-postparty.game-social.epicgames.com/account/status \
 Method: PUT \
 Auth Required: Yes (Bearer EG1 access token)
 
-The method is inferred (see [Postparty Service](../README.md)); `GET` returns 405. Whether a body is sent was not recovered.
+## Headers
+`X-Os-Type`: `other` (Linux build) <br/>
+`X-Client-Version`: `1` <br/>
+
+No body: `postparty_account::request` builds the request without one (method `PUT` passed by the call site, see [Postparty Service](../README.md)). `GET` returns 405.
 
 ---
 

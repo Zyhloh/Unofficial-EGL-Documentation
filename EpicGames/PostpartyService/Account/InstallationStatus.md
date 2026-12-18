@@ -6,6 +6,10 @@ URL: https://global-postparty.game-social.epicgames.com/app_installation/status 
 Method: GET \
 Auth Required: Yes (Bearer EG1 access token, any client)
 
+## Headers
+`X-Os-Type`: `other` (Linux build) <br/>
+`X-Client-Version`: `1` <br/>
+
 ---
 
 _Example Response (2026-12-18)_

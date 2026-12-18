@@ -26,6 +26,6 @@ Auth: the launcher's own EG1 access token as `Authorization: Bearer`. A `launche
 | GET | `/v2/stickers/list` | [Common Stickers](Stickers/CommonStickers.md) |
 | GET | `/v2/stickers/:id/all` | [Custom Stickers](Stickers/CustomStickers.md) |
 
-Methods for `/account/status`, `/disconnect` and `/automation/clip` are read from the method value each call site passes to `postparty_account::request` (inferred: http `Method` tags 1 = GET, 2 = POST, 3 = PUT); `GET /account/status` answers 405 `errors.com.epicgames.common.method_not_allowed`, which fits.
+The four account calls go through `postparty_account::request`: `Client::request(method, url)`, `bearer_auth`, headers `X-Os-Type: other` (Linux build) and `X-Client-Version: 1`, a 15 s timeout, no body. Each call site passes an `http::Method` (tag 1 = GET, 2 = POST, 3 = PUT, checked against the jump table of `<http::method::Method as Display>::fmt`, http 1.5). `GET /account/status` answers 405 `errors.com.epicgames.common.method_not_allowed`, which fits. The sticker calls send neither header.
 
 The CDN most likely serves reel transition videos and sticker images (inferred: no CDN path is in the binary). `postparty::reels::transition_url` reads `highlights.transitionUrl` from a JSON document and only accepts `https` URLs; files are cached as `<data>/postparty/transitions/<name>.mp4`. `GET https://postparty-cdn-prod.game-social.epicgames.com/highlights/` returns 200 (empty `application/x-directory`), `/highlights` without the slash 403 (S3 `AccessDenied`).

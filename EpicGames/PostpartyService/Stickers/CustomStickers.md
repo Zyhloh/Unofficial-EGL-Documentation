@@ -1,13 +1,15 @@
 ## Postparty Service - Stickers: Custom Stickers
 
-The account's own stickers (`postparty_stickers::list_custom`), fetched together with [Common Stickers](CommonStickers.md).
+Custom stickers for one clip (`postparty_stickers::list_custom`), fetched together with [Common Stickers](CommonStickers.md). A failure here does not fail the list: `sticker_lists` returns the common list with the custom result as a separate `Result`.
 
 URL: https://global-postparty.game-social.epicgames.com/v2/stickers/:id/all \
 Method: GET \
 Auth Required: Yes (`social:postparty:stickers READ`; desktop client EG1 token, see [Common Stickers](CommonStickers.md))
 
 ## Path Parameters
-`id`: Passed in by the caller of `custom_url`; the account id is inferred. With the caller's account id and a desktop client token the route answers 500 `errors.com.epicgames.server_error` (2026-12-18, account without clips), with a `launcherAppClient2` token 403 `social:postparty:stickers READ`; `/v2/stickers/all` answers 404
+`id`: Clip id: the `originId` the shell sends with `listStickers` (the original clip of the one being edited). `sticker_lists` checks it with `check_clip_id` and passes the same string to `custom_url`
+
+A random 32-hex id and the account id both answer 500 `errors.com.epicgames.server_error` with a desktop client token (2026-12-18, account without clips, so no real clip id could be tried); a `launcherAppClient2` token gets 403 `social:postparty:stickers READ`. `/v2/stickers/all` answers 404.
 
 ---
 

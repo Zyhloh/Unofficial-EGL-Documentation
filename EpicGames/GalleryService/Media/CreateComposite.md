@@ -12,23 +12,26 @@ Auth Required: Yes (Bearer EG1 access token)
 ## Path Parameters
 `accountId`: Your account id
 
-## Body (inferred)
+## Body
 ```json
 {
-  "displayName": "...",
-  "subEntries": [{ "id": "94b1569506b04f9f8557af611e8c5e47" }],
-  "clientVersion": "...",
+  "clientVersion": "egl-v2-clips-0.137.0+gee72a20",
+  "displayName": "PlayerName",
   "metadata": {
+    "eventType": "...",
     "gameName": "Fortnite",
     "gamePlatform": "...",
     "gameVersion": "...",
-    "productId": "...",
-    "eventType": "..."
-  }
+    "productId": "..."
+  },
+  "subEntries": [
+    { "id": "94b1569506b04f9f8557af611e8c5e47" },
+    { "id": "94b1569506b04f9f8557af611e8c5e47" }
+  ]
 }
 ```
 
-Key names are from `composite_body`; the nesting and values are inferred. Sub-entries are mapped to `{ "id" }` (closure of `composite_body`).
+Built as a `serde_json` map (keys come out sorted). `displayName` is the signed-in account's display name (`AuthState.displayName`, empty string when unknown); the shell only sends `entryIds`. `clientVersion` is `egl-v2-clips-` + the launcher version (`postparty::edit::client_version`, same as [Save Revision](SaveRevision.md)). `subEntries` has one `{ "id" }` per source clip, in source order (not sorted). Each `metadata` value is a string: the sources are sorted by clip id, the field is collected from each, duplicates dropped, and the rest joined with `", "` (two games give e.g. `"Fortnite, Rocket League"`, in clip id order). All five keys are always sent, also when the values are empty strings.
 
 ---
 
