@@ -19,7 +19,7 @@ Services: [Gallery Service](../../EpicGames/GalleryService/README.md) (clips), [
 | `status` | | `auth` `{ state }` | none (token verdict) |
 | `onboarding` | | `onboarding` `{ info: { platforms: [{ kind, displayName }] } }` | linked consoles from the account's external auths (`xbox`, `playStation`, `nintendo`) |
 | `visitStarted` / `visitEnded` | `id` (end) | `visit` | telemetry only |
-| `linkStatus` | | `linkStatus` | [Installation Status](../../EpicGames/PostpartyService/Account/InstallationStatus.md) (inferred) |
+| `linkStatus` | | `linkStatus` | [Installation Status](../../EpicGames/PostpartyService/Account/InstallationStatus.md) |
 | `linkAccount` | `trigger` | `link` | [Account Status](../../EpicGames/PostpartyService/Account/AccountStatus.md) |
 | `unlink` | | `unlink` | [Disconnect](../../EpicGames/PostpartyService/Account/Disconnect.md) |
 | `createTestClip` | | `testClip` | [Create Test Clip](../../EpicGames/PostpartyService/Account/CreateTestClip.md) |

@@ -24,7 +24,7 @@ The template is expanded with these variables, matched case-insensitively (`{app
 
 An unknown `{...}` or an empty variable makes the folder unusable. The expanded path must be absolute and lie inside one of the user folders above. With Proton the same names map into the game's prefix (`drive_c/users/steamuser/...`).
 
-On the Linux build (0.137) Windows titles keep the Windows template and the variables point into the game's Proton prefix, `<data dir>/compat/compatdata/<name>/pfx/drive_c/users/steamuser/` + `Documents`, `AppData/Local`, `Saved Games` (`cloud_saves::paths::SaveHost`, `KnownFolders`; mapping inferred from the string run `drive_c`, `users`, `steamuser`, `Documents`, `AppData`, `Local`, `Saved Games` next to the variable names). `{InstallDir}` is the Unix install folder. Path matching is case-insensitive against what is on disk (`paths::match_existing_case`). Fortnite has no `CloudSaveFolder`: every pull and upload logs `result=not_supported`.
+On the Linux build (0.137) Windows titles keep the Windows template and the variables point into the game's Proton prefix, `<data dir>/compat/compatdata/<appName>/pfx/drive_c/users/steamuser/` + `Documents`, `AppData/Local`, `Saved Games` (`cloud_saves::paths::SaveHost`, `KnownFolders`; mapping inferred from the string run `drive_c`, `users`, `steamuser`, `Documents`, `AppData`, `Local`, `Saved Games` next to the variable names). `{InstallDir}` is the Unix install folder. Path matching is case-insensitive against what is on disk (`paths::match_existing_case`). Fortnite has no `CloudSaveFolder`: every pull and upload logs `result=not_supported`.
 
 Example: TerraTech's `{UserDir}/My Games/TerraTech/{EpicID}/` -> `C:\Users\<user>\Documents\My Games\TerraTech\<accountId>`.
 
