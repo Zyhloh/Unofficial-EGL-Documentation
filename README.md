@@ -2,16 +2,16 @@
 
 Unofficial documentation of the services, endpoints and internal flows used by the new Epic Games Launcher.
 
-Documented build: `0.115.0+gd6d2ef8` (re-checked against `0.95.1+ge288862`: library host, catalog route, download mirrors, settings, sign-in, launch line and social overlay updated; IPC command pages include the 0.115 additions) <br/>
-Social overlay build: `96211b375055f1df17340f9aa9162510c71d90e3` (`social-overlay@2.12.2`) <br/>
-EOS SDK: `1.19.4230.0-57929184@LauncherV2`
+Documented build: `0.137.0+gee72a20` (Linux AppImage; re-checked against the Windows build `0.115.0+gd6d2ef8`. Pages mark what was added or removed in 0.137 and what differs on Linux) <br/>
+Social overlay build: `8a25a5ddce4b227a0e921baf76bfbf50a8bd757c` <br/>
+EOS SDK: `1.20.4430.0-61418765@LauncherV2` (Windows 0.115: `1.19.4230.0-57929184@LauncherV2`)
 
 ## Getting started
 
-The new launcher is a Rust ([Tauri](https://tauri.app)) application with a React frontend rendered in WebView2. Most Epic API calls are made by the Rust backend; friends, chat, parties and voice are handled by the hosted social overlay, which is loaded into its own webview from `https://api.epicgames.dev/overlay-override/v1/launcher-eglv2.html`.
+The new launcher is a Rust ([Tauri](https://tauri.app)) application with a React frontend rendered in WebView2 on Windows and WebKitGTK on Linux (see [Linux](./Launcher/Linux.md)). Most Epic API calls are made by the Rust backend; friends, chat, parties and voice are handled by the hosted social overlay, which is loaded into its own webview from `https://api.epicgames.dev/overlay-override/v1/launcher-eglv2.html`.
 
 All requests that require normal authentication require the `Authorization` header with the access token, like `bearer {accessToken}`. <br/>
-Requests made by the social overlay use the launcher's EG1 access token and additionally send `X-Epic-Agent: epic-social` and a random `X-EPIC-CORRELATION-ID`.
+Requests made by the social overlay use the launcher's EG1 access token (issued to the desktop client, see [OAuth clients](./Launcher/Auth/Clients.md); some services only grant their permissions to that client) and additionally send `X-Epic-Agent: epic-social` and a random `X-EPIC-CORRELATION-ID`.
 
 See [Architecture](./Launcher/Architecture.md) for how the launcher is put together and [Environments](./Launcher/Environments.md) for every base URL it uses.
 
@@ -44,6 +44,7 @@ Errors follow the usual [Epic Games error format](./EpicGames/Errors.md).
   - [Feedback Service](./EpicGames/FeedbackService)
   - [Fortnite App Service](./EpicGames/FortniteAppService)
   - [Friends Service](./EpicGames/FriendsService)
+  - [Gallery Service](./EpicGames/GalleryService)
   - [Interactions Service](./EpicGames/InteractionsService)
   - [KWS](./EpicGames/KWS)
   - [Launcher Service](./EpicGames/LauncherService)
@@ -53,8 +54,10 @@ Errors follow the usual [Epic Games error format](./EpicGames/Errors.md).
   - [Overlay Feature Flags Service](./EpicGames/OverlayFeatureFlagsService)
   - [Partner Integration Service](./EpicGames/PartnerIntegrationService)
   - [Party Service](./EpicGames/PartyService)
+  - [Postparty Service](./EpicGames/PostpartyService)
   - [Presence Service](./EpicGames/PresenceService)
   - [Public Key Service](./EpicGames/PublicKeyService)
+  - [Purchase Service](./EpicGames/PurchaseService)
   - [RTC Service](./EpicGames/RTCService)
   - [SOCS Service](./EpicGames/SOCSService)
   - [Social Ban Service](./EpicGames/SocialBanService)
@@ -71,6 +74,7 @@ Errors follow the usual [Epic Games error format](./EpicGames/Errors.md).
   - [Deep Links](./Launcher/DeepLinks.md)
   - [Self Update](./Launcher/SelfUpdate.md)
   - [Install API](./Launcher/InstallApi.md)
+  - [Linux](./Launcher/Linux.md)
   - [IPC Commands](./Launcher/IPC)
   - [Flows](./Launcher/Flows)
     - [Sign In](./Launcher/Flows/SignIn.md)
@@ -96,6 +100,8 @@ Errors follow the usual [Epic Games error format](./EpicGames/Errors.md).
     - [Add-ons](./Launcher/Library/Addons.md)
     - [Third-party Titles](./Launcher/Library/ThirdPartyTitles.md)
     - [Download Client](./Launcher/Library/DownloadClient.md)
+    - [V1 Import](./Launcher/Library/V1Import.md)
+  - [Fab](./Launcher/Fab)
   - [Voice](./Launcher/Voice)
     - [Reference Client](./Launcher/Voice/ReferenceClient.md)
     - [RTC Signaling](./Launcher/Voice/RTCSignaling.md)
@@ -110,6 +116,8 @@ Errors follow the usual [Epic Games error format](./EpicGames/Errors.md).
     - [Connect (WebSocket)](./Launcher/Social/Connect.md)
     - [GraphQL](./Launcher/Social/GraphQL.md)
     - [Message Signing](./Launcher/Social/Signing.md)
+    - [Clips](./Launcher/Social/Clips.md)
+    - [Avatars](./Launcher/Social/Avatars.md)
 - [Examples](./Examples)
   - [Voice Client](./Examples/VoiceClient)
   - [Download Client](./Examples/DownloadClient)
