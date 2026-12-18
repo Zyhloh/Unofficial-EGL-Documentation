@@ -14,14 +14,17 @@ No body: `postparty_account::request` builds the request without one (method `PU
 
 ---
 
-_Example Response (shape from client)_
+_Example Response (2026-12-18, desktop client EG1 token)_
 
 ```json
 {
+  "accountId": "94b1569506b04f9f8557af611e8c5e47",
   "status": {
-    "isEntitlementBanned": false
+    "isEulaAccepted": false,
+    "isEntitlementBanned": false,
+    "shouldWarn": false
   }
 }
 ```
 
-`AccountStatus` has one field `status`; `StatusFlags` has `isEntitlementBanned`. The nesting is inferred from the struct order. Not sent live (account link is a write).
+`AccountStatus` has one field `status`; `StatusFlags` has `isEntitlementBanned`. The service also sends `accountId`, `isEulaAccepted` and `shouldWarn`, which the 0.137 launcher does not read. A link with `isEulaAccepted: false` still answers 200, but [Create Test Clip](CreateTestClip.md) then fails with `missing_or_inactive_entitlement`.

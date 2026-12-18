@@ -10,6 +10,26 @@ Auth Required: Yes (Bearer EG1 access token)
 `X-Os-Type`: `other` (both 0.137 builds) <br/>
 `X-Client-Version`: `1` <br/>
 
-No body; the method `POST` is passed by the call site (see [Postparty Service](../README.md)). Not sent live (write).
+No body; the method `POST` is passed by the call site (see [Postparty Service](../README.md)).
+
+---
+
+_Example Response (2026-12-18)_: `200` with an empty body. Afterwards [Installation Status](InstallationStatus.md) answered `"isInstalled": false` for the same account (it was `true` before).
+
+_Example Response (second call within a minute)_
+
+```json
+{
+  "messageVars": ["59"],
+  "errorMessage": "Operation access is limited by throttling policy, please try again in 59 second(s).",
+  "errorCode": "errors.com.epicgames.common.throttled",
+  "numericErrorCode": 1041,
+  "responseStatus": 429,
+  "intent": "prod",
+  "originatingService": "postparty-service"
+}
+```
+
+Status `429`; this is the `rate_limited` case.
 
 Result kinds: `succeeded`, `rate_limited`, `linked`, `banned`, `suppressed`, `signed_out` (`UnlinkResult`, inferred from the strings next to `unlink_result`).

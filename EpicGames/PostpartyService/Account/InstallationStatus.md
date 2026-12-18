@@ -21,4 +21,4 @@ _Example Response (2026-12-18)_
 }
 ```
 
-The launcher reads only `isInstalled`. A second account answered `"isInstalled": false`.
+The launcher reads only `isInstalled`. A second account answered `"isInstalled": false`, and so did the first one right after [Disconnect](Disconnect.md); a [Account Status](AccountStatus.md) `PUT` does not change it. `isInstalled` follows the Clips link, not a local app install (inferred from the change after Disconnect).

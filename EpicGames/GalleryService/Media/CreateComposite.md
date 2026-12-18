@@ -43,4 +43,36 @@ _Example Response (shape from client)_
 }
 ```
 
-`CompositeResponse` has one field; an empty `id` is an error (`the answer has an empty id`). Not sent live (write).
+`CompositeResponse` has one field; an empty `id` is an error (`the answer has an empty id`). The success answer was not captured (no clips).
+
+_Example Response (`displayName` empty, 2026-12-18)_
+
+```json
+{
+  "errorCode": "errors.com.epicgames.validation.validation_failed",
+  "errorMessage": "Validation failed: displayName must match \"^[^></]{1,100}$\"",
+  "messageVars": ["displayName", "must match \"^[^></]{1,100}$\""],
+  "numericErrorCode": 1040,
+  "originatingService": "gallery-api-prod",
+  "intent": "prod"
+}
+```
+
+Status `400`. The launcher sends `""` when it does not know the display name, which the service refuses.
+
+_Example Response (`displayName` set, `subEntries` with made-up ids or empty)_
+
+```json
+{
+  "messageVars": [],
+  "errorMessage": "Must specify at least one file to upload",
+  "errorCode": "errors.com.epicgames.bad_request",
+  "correlationId": "MWMyMjY1ZDQ3OTc3NDA3NW",
+  "numericErrorCode": 1001,
+  "responseStatus": 400,
+  "intent": "prod",
+  "originatingService": "gallery-api-prod"
+}
+```
+
+Status `400`. Unlike the other routes the sub-entry ids are not validated first; the same answer comes for `"subEntries": []`.

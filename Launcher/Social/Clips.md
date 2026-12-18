@@ -9,6 +9,7 @@ Services: [Gallery Service](../../EpicGames/GalleryService/README.md) (clips), [
 - Flag `clips-enabled` (`postparty::gate::clips_enabled_now`), served `false` on 2026-12-18. Off: every `postparty` call is refused (`Clips is off on this build; refused a postparty call`, `Clips is not offered on this build`).
 - Signed in, with a launcher token for the session. `launcher_verdict` caches per session whether the Gallery accepted the token: a 403 gives `the Gallery refused the launcher's token (...); Clips is refused for this launcher session`, a 401 after a failed refresh `the Gallery refused an expired launcher token (the refresh failed); the next status asks again`.
 - A Postparty ban (`isEntitlementBanned` from [Account Status](../../EpicGames/PostpartyService/Account/AccountStatus.md)) turns Clips off for the session and the page shows the ban notice.
+- Live (2026-12-18, desktop client token): linking an account without the Clips entitlement answers 200 with `isEulaAccepted: false`, and [Create Test Clip](../../EpicGames/PostpartyService/Account/CreateTestClip.md) then answers 403 `missing_or_inactive_entitlement`. The launcher has no call that accepts a Clips EULA or grants the entitlement, so such an account can link but gets no clips.
 
 ## IPC
 

@@ -9,11 +9,11 @@ Auth Required: Yes (`social:postparty:stickers READ`; desktop client EG1 token, 
 ## Path Parameters
 `id`: Clip id: the `originId` the shell sends with `listStickers` (the original clip of the one being edited). `sticker_lists` checks it with `check_clip_id` and passes the same string to `custom_url`
 
-A random 32-hex id and the account id both answer 500 `errors.com.epicgames.server_error` with a desktop client token (2026-12-18, account without clips, so no real clip id could be tried); a `launcherAppClient2` token gets 403 `social:postparty:stickers READ`. `/v2/stickers/all` answers 404.
+A random 32-hex id and the account id both answer 500 `errors.com.epicgames.server_error` with a desktop client token (2026-12-18, account without clips and without the Clips entitlement, so no real clip id could be tried); a `launcherAppClient2` token gets 403 `social:postparty:stickers READ`. `/v2/stickers/all` answers 404.
 
 ---
 
-_Example Response (shape from client)_
+_Example Response (shape from client, not captured)_
 
 ```json
 {
