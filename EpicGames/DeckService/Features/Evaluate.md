@@ -51,7 +51,7 @@ _Example Response_
 
 One entry per requested key. A key the relay does not know comes back with the default that was sent.
 
-Added in 0.137: `get_absent_flag_keys` lists the registry keys the relay does not know (`relay_http::fetch_absent_keys`). It sends the sentinel `__eglv2_flag_absent__` as the default of every key; a key that comes back as the sentinel is absent. The request shape is inferred from the sentinel string, the probe below behaves as described.
+Added in 0.137: `get_absent_flag_keys` lists the registry keys the relay does not know (`relay_http::fetch_absent_keys`). It sends one evaluate request with all 59 registry keys, each with the string default `__eglv2_flag_absent__`. `relay_http::absent_keys` then walks the registry: a key that comes back as exactly that string is absent. The result is the sorted list of absent keys, or nothing (no list) when a registry key is missing from the response or when all 59 come back as the sentinel.
 
 Live probe on 18 December 2026 (61 keys, all with the sentinel, Linux context): 200, 52 keys served, 9 echoed back as absent: `in-place-parallel-giants-enabled`, `v1-demolition-enabled`, `launch-code-wait-seconds`, `game-auto-update-inactivity`, `clips-enabled`, `cloud-saves-background-download`, `download-chunk-connections-max`, `linux-unavailable-apps`, `login-email-gate-enabled`. `telemetry-mixpanel-sample-rate`, removed from the 0.137 registry, is still served.
 

@@ -4,6 +4,7 @@ This are some (not all) Hosts that you can access the Launcher Service from
 
 - launcher-public-service-prod06.ol.epicgames.com
 - launcher-public-service-gamedev.aeee.dev.use1a.on.epicgames.com (no longer in the 0.137 binary)
+- distro-gateway-private-gamedev.ol.epicgames.net (0.137 gamedev / CI `launcher_service` value, shared with `library_service`)
 
 <br/>
 

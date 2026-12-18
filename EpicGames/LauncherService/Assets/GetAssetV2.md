@@ -11,7 +11,7 @@ Auth Required: Yes (Bearer access token)
 `namespace`: Catalog namespace <br/>
 `catalogItemId`: Catalog item id <br/>
 `appName`: App / artifact id <br/>
-`label`: Build label, e.g. `Live` <br/>
+`label`: Build label, e.g. `Live`. Launcher 0.137: an app with a `sublabel` asks for `{label}-{sublabel}` (`AppId::build_label`) <br/>
 
 The client picks the element whose `appName` and `labelName` match the request ("No build for this platform (no element matched appName and labelName)").
 

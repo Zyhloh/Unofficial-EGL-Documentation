@@ -8,7 +8,7 @@ Auth Required: No
 
 ## Headers
 `Content-Type`: application/json <br/>
-`User-Agent`: `<AppID>/<AppVersion> Windows/10.0.<build>`, e.g. `LauncherV2/0.95.1+ge288862 Windows/10.0.<build>` (`Windows/unknown` when the OS version cannot be read). 0.137 builds it in `eglv2_lib::user_agent::telemetry_user_agent` from `platform_token` / `platform_version_token`; the Linux token was not resolved (inferred `<os>/unknown` fallback, listed for decompilation) <br/>
+`User-Agent`: `<AppID>/<AppVersion> Windows/10.0.<build>`, e.g. `LauncherV2/0.95.1+ge288862 Windows/10.0.<build>` (`Windows/unknown` when the OS version cannot be read). 0.137 builds it in `eglv2_lib::user_agent::telemetry_user_agent` as `<AppID>/<AppVersion> <platform_version_token>`. On Linux the token is `Linux/<kernel release>` (sysinfo `kernel_version`, the `uname -r` string, keeping only `A-Z a-z 0-9 . - _`), e.g. `Linux/6.12.10-arch1-1`; `Linux/unknown` when the release cannot be read or is empty after filtering <br/>
 
 ## Query Parameters
 `SessionID`: Launcher session id (uuid) <br/>

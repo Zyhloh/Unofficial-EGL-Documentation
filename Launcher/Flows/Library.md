@@ -6,7 +6,7 @@ Rust modules: `eglv2_lib::api::{library, catalog, collections, store_tags}`, `eg
 
 ## Data model
 
-- **Library item** (`LibraryItem`): `relationshipId` (`{namespace}:{catalogItemId}:{appName}`), `appId` (`{ namespaceId, itemId, appName }`; 0.137 adds `sublabel`, empty for library items, `AppId::with_sublabel`, use not resolved), `recordType` (`APPLICATION` / `SUBSCRIPTION`), `acquisitionDate`, `tags`, `owned`. Comes from [Library Items](../../EpicGames/LibraryService/Library/Items.md). It carries no catalog data.
+- **Library item** (`LibraryItem`): `relationshipId` (`{namespace}:{catalogItemId}:{appName}`), `appId` (`{ namespaceId, itemId, appName }`; 0.137 adds `sublabel`, empty for library items; set from [Install API](../InstallApi.md) requests (`AppId::with_sublabel`, allowed `[A-Za-z0-9._-]`, stored lower-cased). A non-empty sublabel turns the build label into `{label}-{sublabel}` for [Get Asset (v2)](../../EpicGames/LauncherService/Assets/GetAssetV2.md) and the release-status URL (`AppId::build_label`), and the folder / manifest key into `{appName}#{sublabel}` (`AppId::folder_key`)), `recordType` (`APPLICATION` / `SUBSCRIPTION`), `acquisitionDate`, `tags`, `owned`. Comes from [Library Items](../../EpicGames/LibraryService/Library/Items.md). It carries no catalog data.
 - **Catalog item** (`CatalogItem`): title, key images, categories, release info, `mainGameItem`, custom attributes, DLC list, EULA ids. Comes from [Catalog Bulk Items](../../EpicGames/CatalogService/Catalog/BulkItems.md) and is keyed by `appId.itemId`.
 - A library item is joined to its catalog item by `itemId`. Add-ons point at their parent through `mainGameItem` ("... is an add-on of catalog item ..."); a cycle in those links is treated as "no parent".
 

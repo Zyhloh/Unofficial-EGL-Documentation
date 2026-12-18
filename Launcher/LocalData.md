@@ -34,6 +34,7 @@ Tauri app identifier `com.epicgames.eglv2`. Data dir `%LOCALAPPDATA%\com.epicgam
     activity.json                    entries gained `seeded` (0.137)
     resume-at-launch.json            { version, accountId, operations } interrupted operations to resume at the next start (0.137)
     preauth-admitted.json            { version, admitted: [{ appId, operationId }] } signed-out installs admitted (0.137)
+    preauth-install.json             the installer's game request and how it was handled (0.137, path from preauth_install::request_path)
   feedback\history-<env>.json
   heroes\_index.json, <sha1>.jpg     detail page heroes
   images\_index.json, <md5>.jpg      cover cache (served as http://img.localhost/<md5>)
@@ -63,7 +64,7 @@ Tauri app identifier `com.epicgames.eglv2`. Data dir `%LOCALAPPDATA%\com.epicgam
 
 Confirmed on disk: `download\pending-uninstalls.json`, `recently-played.json`, `last-played.json`, `playtime\journal.json`, `feedback\history-prod.json`, `settings\voice-settings.json`. Other names in the exe that live under the data dir (exact folder not confirmed): `playtime-cache.json`, `project-state.json`, `in-place-update.json`, `self-update-applied.json`, `stable-target.json`, `fab-settings.json`, `ld-overrides.json` / `ld-overrides.jsonc`, `api.json` (see [Install API](InstallApi.md)), `cloud-saves\` (confirmed directly under the data dir, see [Cloud Saves](Flows/CloudSaves.md#local-state)), `listings_v1.db` (Fab vault index), `fab.jsonl`, `ue-gates-cache.json`, `platform-availability-cache.json`, `voice-settings.json`, per-account `app-settings.json`.
 
-Added in 0.137 (names in the binary; folder not confirmed unless shown above): `import-scan\` (in the data dir per the log: `v1-items\`; also `imported.json`, `pending-verify.json`, `v1-take-over.json`) (see [V1 Import](Library/V1Import.md)), `v1-uninstall.json`, `v1-uninstall-result.json`, `v1-offer-reported.json`, `v1-demolition-steps.json`, `v1-play-history.json`, `kept-by-uninstall.json`, `preauth-install.json`, `settle.json`, `install-check\report.json`, `deep-link\pending-page-link.json`, `install-attribution.json`, `machine-id.txt`, `game-moves\` (move markers, inferred), `cloud-saves\pending.json`.
+Added in 0.137 (names in the binary; folder not confirmed unless shown above): `import-scan\` (in the data dir per the log: `v1-items\`; also `imported.json`, `pending-verify.json`, `v1-take-over.json`) (see [V1 Import](Library/V1Import.md)), `v1-uninstall.json`, `v1-uninstall-result.json`, `v1-offer-reported.json`, `v1-demolition-steps.json`, `v1-play-history.json`, `kept-by-uninstall.json`, `settle.json`, `install-check\report.json`, `deep-link\pending-page-link.json`, `install-attribution.json`, `machine-id.txt`, `download\game-moves\` (move markers; data dir + `download` + `game-moves`, `game_move::markers_dir`), `cloud-saves\pending.json`.
 
 Refresh tokens are not on disk; see [Token Storage](Auth/TokenStorage.md) (Credential Manager service `com.epicgames.eglv2.<env>`).
 
@@ -166,7 +167,7 @@ The v1 paths are reconstructed from string pieces (`ProgramData`, `UnrealEngineL
   compat/
     runtime/pin-cache.json           { fetched_at_ms, version, url, sha512 } CDN Proton pin
     runtime/GE-Proton11-14/          Proton runtime
-    compatdata/<name>/               pfx/, pfx.lock, config_info, tracked_files, version
+    compatdata/<appName>/            pfx/, pfx.lock, config_info, tracked_files, version
   device.json
   download/queue.json, activity.json
   fab/placements.jsonl (+ .prev, .tmp), detect-cache/library-walk.json, listing-meta/

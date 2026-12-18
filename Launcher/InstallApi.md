@@ -20,8 +20,8 @@ Games are also told about it with the launch arguments `-eglv2` and `-eglv2apipa
 - On Linux the path is passed in Wine form for Proton titles: `-eglv2apipath="Z:\home\<user>\.local\share\com.epicgames.eglv2\api.json"` (`install_api::launch_flags::unquote_api_path_for_wine`).
 - `-eglv2` / `-eglv2apipath` coming from configuration (catalog, manifest, user args) are dropped and duplicates removed, so the game only sees the launcher's own pair (`InstallApi.SmuggledLaunchFlagDropped`, `InstallApi.DuplicateLaunchFlagDropped`, `REQ-LAUNCH-108`).
 - A `queryManifestInfo` naming another platform than the host is answered for the host platform (`InstallApi.ForeignPlatformIgnored`).
-- Installations and operation actions carry `sublabel`; operations carry `errorCode` and `suspendedReason` (field names from the serializers, values not captured).
-- An ETag / revision check was added to the routes (`install_api::routes::etag_header`, `revision_matches`); header use not resolved.
+- Installations and operation actions carry `sublabel` (`[A-Za-z0-9._-]`, lower-cased, otherwise `action sublabel ... is not valid`); a non-empty one makes the operation fetch build label `{label}-{sublabel}` (see [Library](Flows/Library.md)); operations carry `errorCode` and `suspendedReason` (field names from the serializers, values not captured).
+- `GET /installations` and `GET /operations` answer with `ETag: <installationsRevision>` / `ETag: <operationsRevision>` (the bare revision, no quotes); `POST /operations/{id}/move-to-running` also sends the operations ETag. Both GETs honour `If-None-Match`: the header is trimmed, an optional `W/` prefix and surrounding `"` are dropped and the rest is compared case-insensitively with the current revision; on a match the answer is `304` with the `ETag` header and no body (`install_api::routes::etag_header`, `install_api::revision::revision_matches`).
 
 ## Headers
 `x-epic-machine-secret`: `machineSecret` from `api.json`. Missing or wrong: `401` (`InstallApi.MachineSecretRejected`) <br/>

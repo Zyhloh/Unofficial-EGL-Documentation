@@ -84,7 +84,7 @@ Flow seen live (first Fortnite launch on a clean install):
 
 ### Prefix
 
-One prefix per game: `<data dir>/compat/compatdata/<name>/pfx` (Fortnite: `compat/compatdata/Fortnite/`, with `pfx/`, `pfx.lock`, `config_info`, `tracked_files`, `version` = `11.0-100`). A prefix path through a symbolic link is refused ("Game prefix path contains a symbolic link"). `get_compat_prefix_size { appId }` sizes it for the uninstall dialog, which offers "Also delete compatibility data" ("This can include saved games that aren't backed up to the cloud."); an uninstall without it keeps the prefix (`Compat.UninstallPrefixAbsent` / `UninstallPrefixDeleteFailed`). Launcher data removal lists prefixes as content (`compatPrefix`, `orphanCompatPrefix`).
+One prefix per game: `<data dir>/compat/compatdata/<appName>/pfx` (Fortnite: `compat/compatdata/Fortnite/`, with `pfx/`, `pfx.lock`, `config_info`, `tracked_files`, `version` = `11.0-100`). The folder is the `appName` of the app's `AppId` as is (`compat::compat_data_dir`, joined with `safe_join`; a name that is not a single path component or holds `/` or `\` fails with "Expected a single game directory name"); launch (`CompatProfile::new`), `get_compat_prefix_size` and uninstall (`prefix::after_uninstall`) take the `appName` straight from the `AppId` they are given, with no parent lookup on the way, so a prefix is never shared with a base game by these paths. A prefix path through a symbolic link (the folder or its `pfx`) is refused ("Game prefix path contains a symbolic link"). An existing prefix counts only if it is a real directory with at least one entry (`compat::prefix::existing_prefix`). `get_compat_prefix_size { appId }` sizes it for the uninstall dialog, which offers "Also delete compatibility data" ("This can include saved games that aren't backed up to the cloud."); an uninstall without it keeps the prefix (`Compat.UninstallPrefixAbsent` / `UninstallPrefixDeleteFailed`). Launcher data removal lists prefixes as content (`compatPrefix`, `orphanCompatPrefix`).
 
 ### Wrapped launch
 
@@ -106,7 +106,21 @@ Fortnite's Easy Anti-Cheat needs a particular kernel / firmware setup on Linux. 
 | `fortnite-eac-warning-event` | `{ appId, action, failed }` (`action` `launch` / `install`) |
 | `acknowledge_fortnite_eac_warning` | Continue anyway |
 
-Checks (`FortniteEacCheck`): `secureBoot`, `setupMode`, `tpmPcr`, `bpfLsm`, `kexecEnabled`, `btf`, `iommuDisabled` (the serializer also references `lockdown`, `iommuPassthrough`, `module`). Sources read: `/sys/firmware/acpi/tables` (IOMMU tables, DMA), `/sys/class/tpm` (PCR 0), the `SecureBoot` / `SetupMode` EFI variables, `/proc/cmdline` (`lockdown=integrity`, `bpf`, `sysctl.kernel.kexec_load_disabled=1`, `iommu.passthrough=0`), `/sys/kernel/security/lockdown`, `/sys/kernel/security/lsm`, `/proc/modules`, `/proc/sys/kernel/tainted`, `/proc/sys/kernel/kexec_load_disabled`, `/sys/kernel/btf/vmlinux`, `/sys/kernel/iommu_groups`. Which file feeds which check is inferred from the names.
+Checks (`FortniteEacCheck`, in list order; `compat::eac_readiness::collect` reads the host, `evaluate` decides). A check is listed as failed when any of its conditions is true; a condition whose file cannot be read counts as unknown and never fails.
+
+| Check | Fails when |
+| ----- | ---------- |
+| `secureBoot` | `/sys/firmware/efi` is missing, or the `SecureBoot-8be4df61-93ca-11d2-aa0d-00e098032b8c` efivar's value byte is not 1 |
+| `setupMode` | The `SetupMode-8be4df61-...` efivar's value byte is 1 (only on EFI systems) |
+| `tpm2` | No TPM device under `/sys/class/tpm` |
+| `tpmPcr` | The TPM device has no `pcr-*/0` file |
+| `lockdown` | The bracketed mode in `/sys/kernel/security/lockdown` is not `integrity`; or `lockdown` is not in `/sys/kernel/security/lsm`; or `/proc/cmdline` has no `lockdown=integrity` |
+| `bpfLsm` | `bpf` is not in `/sys/kernel/security/lsm` |
+| `moduleSignatures` | A `/proc/modules` line has `E` in its last `(...)` flags, or `/proc/sys/kernel/tainted` has bit 13 (unsigned module) |
+| `kexecEnabled` | `/proc/sys/kernel/kexec_load_disabled` is not `1`, or `/proc/cmdline` has no `sysctl.kernel.kexec_load_disabled=1` |
+| `btf` | `/sys/kernel/btf/vmlinux` is missing |
+| `iommuDisabled` | No ACPI table named `DMAR` / `IVRS` (plus optional digits) under `/sys/firmware/acpi/tables`, or `/sys/kernel/iommu_groups` exists but has no groups |
+| `iommuPassthrough` | IOMMU groups exist but none has a `type` starting with `DMA` (all identity), or `/proc/cmdline` has no `iommu.passthrough=0` |
 
 Fortnite's spawned `FortniteBootstrapper.exe` is recognised as an EAC bootstrapper (`The spawned executable is an Easy Anti-Cheat bootstrapper for FortniteClient-Win64-Shipping.exe; its exit code is not the game's`, `Launch.AntiCheatBootstrapper`); the session then ends as `result=unobservable`. `open_fortnite_logs { appId }` opens the game's log folder.
 
@@ -125,6 +139,6 @@ Link syntax: [Deep Links](DeepLinks.md).
 - **Autostart**: XDG autostart desktop entries, the background portal (`org.freedesktop.portal.Background`) under Flatpak, legacy entries migrated (`eglv2_lib::autostart_migration`, `background_portal`, `App.Startup.AutostartReconciled`). Settings `startOnBootDisabledInOs`, `startOnBootPortalUncertain`.
 - **Steam library import**: Steam roots on Linux, see [External Sources](Library/ExternalSources.md#steam-on-linux). Xbox is Windows only.
 - **Game folder permissions**: the "Fix permissions" flow runs `icacls` elevated on Windows; on Linux a folder that cannot be written is refused, and a move target on a `noexec` mount is refused as `driveCannotRunPrograms` (`game_move::mount_is_noexec`).
-- **Display paths**: `get_display_path { path }` turns `/run/...` mount paths into readable names for the UI (`App.DisplayPath*`).
+- **Display paths**: `get_display_path { path }` turns XDG document portal paths (`/run/flatpak/doc/...`, `$XDG_RUNTIME_DIR/doc/...`) into the host path from the `user.document-portal.host-path` xattr, only under Flatpak; any other path comes back unchanged. See [App IPC](IPC/App.md).
 - **Storage class**: drives are classed from sysfs (`download::storage_class::linux_impl`: bus, rotational, mount type), e.g. `Detected storage class volume=dev:0:57 storage_class=nvme`, and that picks verify concurrency and the resume checkpoint mode; see [Install and Update](Flows/InstallAndUpdate.md#download-engine-0137).
 - **Self-update**: the AppImage is relaunched after an update (`child_launch::restart_appimage`); the data dir has an `updater/` folder (empty on the test machine). See [Self Update](SelfUpdate.md).

@@ -10,7 +10,7 @@ Auth Required: No (the SDK may attach a token; the endpoint answers without one)
 `X-Epic-Correlation-ID`: random id <br/>
 
 ## Query Parameters
-`platformId`: SDK platform id, `WIN` on Windows (confirmed live). The value the Linux SDK sends was not resolved (`WIN` is the only platform token found in the 1.20 Linux library) <br/>
+`platformId`: SDK platform id, `WIN` on Windows (confirmed live), `LNX` on Linux. The Linux 1.20 SDK reads `PlatformNameOverride` from the `[EOSSDK]` config section, falls back to `LNX` when it is empty and uppercases the result (live 18 December 2026: `platformId=LNX` returns 200 with the same 39 services as `WIN`) <br/>
 
 ---
 
@@ -52,4 +52,4 @@ _Example Response (live, trimmed)_
 }
 ```
 
-The live `services` map (`platformId=WIN`) has 40 entries; there is no `EmeraldService` entry, so the Emerald host must come from [Product Config](ProductConfig.md).
+The live `services` map (`platformId=WIN`) had 40 entries (39 on 18 December 2026, for both `WIN` and `LNX`); there is no `EmeraldService` entry, so the Emerald host must come from [Product Config](ProductConfig.md).

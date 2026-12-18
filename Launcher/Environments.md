@@ -26,7 +26,7 @@ Keys are the names accepted by `-baseurl.<key>=<url>` (see [Overrides](#override
 | `catalog_service` | https://catalog-public-service-prod06.ol.epicgames.com | https://catalogv2-public-service-gamedev.ol.epicgames.net | [Catalog Service](../EpicGames/CatalogService) |
 | `account_service` | https://account-public-service-prod03.ol.epicgames.com | https://account-public-service-common-gamedev.ol.epicgames.net | [Account Service](../EpicGames/AccountService): OAuth, account info |
 | `website` | https://www.epicgames.com | https://epicgames-gamedev.ol.epicgames.net | `/id/login`, `/id/register`, `/id/exchange`, `/id/link`, `/store`, `/account/parental-controls` ([Sign In](Flows/SignIn.md)) |
-| `launcher_service` | https://launcher-public-service-prod06.ol.epicgames.com | same as prod in 0.137 (the gamedev host `launcher-public-service-gamedev.aeee.dev.use1a.on.epicgames.com` is removed in 0.137; inferred from the table builder, which only loads the prod06 string for this key) | [Launcher Service](../EpicGames/LauncherService): `/launcher/api/public/assets/v2` |
+| `launcher_service` | https://launcher-public-service-prod06.ol.epicgames.com | https://distro-gateway-private-gamedev.ol.epicgames.net (0.137: `for_environment` reuses the `library_service` gamedev string for this key; the old gamedev host `launcher-public-service-gamedev.aeee.dev.use1a.on.epicgames.com` is gone) | [Launcher Service](../EpicGames/LauncherService): `/launcher/api/public/assets/v2` |
 | `store` | https://store.epicgames.com | https://store.epicgames-gamedev.ol.epicgames.net | `store-webview` content |
 | `checkout` | https://launcher.store.epicgames.com/purchase | https://launcher.store.epicgames-gamedev.ol.epicgames.net/purchase | `checkout-overlay` ([Purchase](Flows/Purchase.md)) |
 | `fab` | https://www.fab.com | https://www.fab-public.cceb.dev.use1a.on.epicgames.com | `fab-webview` content (`/plugins/egl`) |
@@ -48,7 +48,7 @@ Keys are the names accepted by `-baseurl.<key>=<url>` (see [Overrides](#override
 | (no key) | https://global-postparty.game-social.epicgames.com | https://postparty-gamedev.gs.epicgames.com | Added in 0.137: Clips / postparty account (`src/api/postparty_account.rs`), [Postparty Service](../EpicGames/PostpartyService) |
 | (no key) | https://postparty-cdn-prod.game-social.epicgames.com | https://postparty-cdn-gamedev.gs.epicgames.com | Added in 0.137: Clips media CDN |
 
-The three postparty rows are picked per environment like the others, but no override key is looked up for them (inferred: no key string is loaded next to them in `for_environment`). The website path list in the same table gained `/id/api/logout` in 0.137 (browser sign-in after a sign-out, see [Sign In](Flows/SignIn.md#browser-sign-in)).
+The gallery and two postparty rows are picked per environment like the others, but no override key is looked up for them: `for_environment` (`src/config.rs:694-696`) selects them with the prod/gamedev switch only and makes no override lookup, so `-baseurl` cannot change them. The website path list in the same table gained `/id/api/logout` in 0.137 (browser sign-in after a sign-out, see [Sign In](Flows/SignIn.md#browser-sign-in)).
 
 0.115: `fab` could not be overridden with `-baseurl` (missing from the override key list). 0.137 looks the `fab` key up like the others.
 
