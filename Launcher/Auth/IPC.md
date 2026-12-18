@@ -8,7 +8,7 @@ Tauri commands and events of `eglv2_lib::commands::auth` (`src\commands\auth.rs`
 |---|---|---|---|
 | `auth_get_state` | - | `AuthState` | Polled on startup |
 | `auth_has_cached_session` | - | `bool` | A refresh token exists for the current environment |
-| `auth_sign_in_browser` | `pageStrings: BrowserPageStrings`, `createAccount: bool`, `signInLink: Channel` | `AuthState` | Browser PKCE flow, see [Sign In](../Flows/SignIn.md). `A browser sign-in is already in progress` if repeated. `signInLink` (0.137) is a Tauri channel; inferred to carry the sign-in URL so the waiting screen can show it as a link |
+| `auth_sign_in_browser` | `pageStrings: BrowserPageStrings`, `createAccount: bool`, `signInLink: Channel` | `AuthState` | Browser PKCE flow, see [Sign In](../Flows/SignIn.md). `A browser sign-in is already in progress` if repeated. `signInLink` (0.137) is a `Channel<string>`: the backend sends the full authorize URL once, just before it opens the system browser (the same URL it opens, after the optional `/id/api/logout` wrap, not redacted). The waiting screen keeps it for its Copy link button. A failed send is only logged (`sign-in link not delivered`) |
 | `auth_cancel_browser_sign_in` | `source: BrowserSignInCancelSource` | - | Aborts the loopback wait (`Browser sign-in was cancelled`). `source`: `timeout`, `navigated_away`, `unmounted`, ... |
 | `auth_force_refresh` | - | - | `auth_force_refresh: dev-triggered token refresh` |
 | `auth_sign_out` | - | - | Full sign-out drain |

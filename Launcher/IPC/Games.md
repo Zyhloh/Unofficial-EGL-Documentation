@@ -136,5 +136,5 @@ Removed in 0.115: `get_disk_usage`, `get_linux_install_flavor`.
 | `set_remembered_launch_choice` | `appId`, `choice` (`playAnyway` / `playOffline`), `remembered` | Remember ("don't ask again") or forget a launch dialog answer; the game settings reset clears both |
 | `cloud_save_stop_download` | `appId` | Stop the background cloud save download that runs before launch (`cloud-save-download-event`; paused on network / disk space) |
 | `get_compat_prefix_size` | `appId` | `number \| null`: bytes of the game's compatibility (Proton) prefix, shown in the uninstall dialog next to `deleteCompatData` (`commands::compat`, Linux) |
-| `get_fortnite_eac_readiness` | - | `FortniteEacCheck[]` (`compat::eac_readiness`): Linux Easy Anti-Cheat setup checks for Fortnite that fail; drives the "Additional setup required" dialog (also pushed as `fortnite-eac-warning-event`) |
+| `get_fortnite_eac_readiness` | - | `FortniteEacCheck[]` (`compat::eac_readiness`): Linux Easy Anti-Cheat setup checks for Fortnite that fail (values and conditions in [Linux](../Linux.md#fortnite-anti-cheat-readiness)); drives the "Additional setup required" dialog (also pushed as `fortnite-eac-warning-event`) |
 | `acknowledge_fortnite_eac_warning` | - | Record "Continue anyway" on that dialog, then replay the install / launch |
