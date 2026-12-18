@@ -28,4 +28,34 @@ _Example Response (shape from client)_
 }
 ```
 
-Read as `UplayCode` (`id`, `gameId`, optional `uplayAccountId`, `redeemedOnUplay`), the same entry type as [Get Account Codes](GetAccountCodes.md). The launcher keeps only `id` and passes it to [Redeem Code](RedeemCode.md).
+Read as `UplayCode` (`id`, `gameId`, optional `uplayAccountId`, `redeemedOnUplay`), the same entry type as [Get Account Codes](GetAccountCodes.md). The launcher keeps only `id` and passes it to [Redeem Code](RedeemCode.md). The success answer was not captured: the test account owns no Ubisoft title.
+
+_Example Response (game the account does not own, 2026-12-18)_
+
+```json
+{
+  "errorCode" : "errors.com.epicgames.partnerintegration.entitlement_not_found",
+  "errorMessage" : "Entitlement for game id f667bb94543e43eb87ca008f497df782 not found for account id 94b1569506b04f9f8557af611e8c5e47",
+  "messageVars" : [ "f667bb94543e43eb87ca008f497df782", "94b1569506b04f9f8557af611e8c5e47" ],
+  "numericErrorCode" : 100101,
+  "originatingService" : "partnerintegration",
+  "intent" : "prod"
+}
+```
+
+Status `404`. The entitlement is checked before `uplayAccountId` (a zero UUID was sent).
+
+_Example Response (unknown `gameId`, or no query at all)_
+
+```json
+{
+  "errorCode" : "errors.com.epicgames.partnerintegration.game_not_found",
+  "errorMessage" : "A game with id 00000000000000000000000000000000 is not found.",
+  "messageVars" : [ "00000000000000000000000000000000" ],
+  "numericErrorCode" : 101001,
+  "originatingService" : "partnerintegration",
+  "intent" : "prod"
+}
+```
+
+Status `400`; without `gameId` the message reads `A game with id null is not found.` The service pretty-prints its JSON (`"key" : value`).

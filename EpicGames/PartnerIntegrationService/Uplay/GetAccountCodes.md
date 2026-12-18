@@ -40,4 +40,4 @@ One entry per Ubisoft title bought on Epic. `gameId` is the catalog `partnerLink
 
 `errors.com.epicgames.partnerintegration.account_not_found` is treated as "no linked Ubisoft account". A read that times out or fails is classified (`state_read_timed_out`, `classify_read_failure`) and leaves the state unknown.
 
-Re-tested live (December 2026, 0.137): `200`, path unchanged (the test account answered `[]`).
+Re-tested live (December 2026, 0.137): `200`, path unchanged (the test account answered `[ ]`), both with a `launcherAppClient2` token and with a 0.137 desktop client (`c85f4c6238b04d3399bc0080e83b83fd`) token.
