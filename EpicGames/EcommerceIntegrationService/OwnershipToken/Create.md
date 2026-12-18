@@ -45,6 +45,6 @@ The token is `egoc1~` followed by an RS512 JWT (`kid` `Vmgi01hCevuuDmKVdVnmzaZxi
 }
 ```
 
-The token is valid for 5 minutes. Re-tested live (December 2026, 0.137) with the same body: `200`, same `egoc1~` prefix, `kid`, `clid` and payload keys, `exp - iat` = 300. An item the account does not own still returns 200 with `"owned": false` in `ent`. A request without `nsCatalogItemId` returns 500 `errors.com.epicgames.common.server_error`.
+The token is valid for 5 minutes. Re-tested live (December 2026, 0.137) with the same body: `200`, same `egoc1~` prefix, `kid`, `clid` and payload keys, `exp - iat` = 300. An item the account does not own still returns 200 with `"owned": false` in `ent`. A request with neither `nsCatalogItemId` nor `sandboxId` returns 400 `errors.com.epicgames.ecommerce.integration.invalid_parameter` (46009, "The form parameter [nsCatalogItemId] and [sandboxId] can not both null."); it used to answer 500. `sandboxId` (a namespace) works in place of `nsCatalogItemId` and returns an `ent` entry for every owned item in that namespace; the launcher only sends `nsCatalogItemId`.
 
 The launcher reads only `token`; empty or missing means `launching without a token`. It writes the token to `<installDir>\.egstore\<accountId>\<namespace><catalogItemId>.ovt` (Linux: `<installDir>/.egstore/<accountId>/...`) and passes the path as `-epicovt=<path>`. A failed write is `Launch.OwnershipTokenWriteFailed`. Only titles with the catalog custom attribute `OwnershipToken: "true"` get one (Hogwarts Legacy, Just Cause 4, Football Manager 2020).
