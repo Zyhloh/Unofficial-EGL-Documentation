@@ -10,7 +10,7 @@ Auth Required: Yes (`Authorization: Bearer` EG1 access token on the document loa
 `showNavigation`: `true` <br/>
 `highlightColor`: Accent colour (cart `highlightColor`) <br/>
 `locale`: UI locale <br/>
-`offers`: One per line offer, `{quantity}-{namespace}-{offerId}-{x}-{y}` (`build_checkout_url`). `{x}` and `{y}` come from two optional line-offer fields and are empty when unset; the line offer has `offerType`, `giftId` and `membershipId`, which two are used was not resolved <br/>
+`offers`: One per line offer, `{quantity}-{offerNamespace}-{offerId}-{membershipId}-{giftId}` (`build_checkout_url`). `membershipId` and `giftId` are empty when unset (e.g. `1-fn-09176f4ff7564bbbb499bbe20bd6348f--`); `offerType` is not sent <br/>
 
 ## Bridge
 

@@ -32,7 +32,7 @@ Fab purchases use Fab's own in-page checkout (`fab.com/payment/web/purchase?offe
 | Engine / tool / UEFN entitlement (`acquire_engine_entitlement`, `acquire_tool_entitlement`, `acquire_uefn_entitlement`) | [Order Processor Quick Purchase](../../EpicGames/OrderProcessorService/Orders/QuickPurchase.md); `CHECKOUT` opens the same `checkout-overlay` (`run_entitlement_checkout`) |
 | Sign-in after a signed-out install (`preauth-free-claim-offers` flag) | [Purchase Service Quick Purchase](../../EpicGames/PurchaseService/Purchase/QuickPurchase.md) (Added in 0.137) |
 
-Both live in `eglv2_lib::entitlement::order_verify_refresh`; the split by trigger is inferred from the log lines (`Placing free product order (quickPurchase)` vs `Claiming the free offer through the purchase service`).
+Both live in `eglv2_lib::entitlement::order_verify_refresh`. The caller picks the endpoint: `entitlement::claim_unattended` (preauth claim) passes a signed-in guard with tag 1 and the account id, which takes the purchase-service branch (`entitlement.rs:439`, log `Claiming the free offer through the purchase service`); `acquire_entitlement_boxed` passes tag 0 and places an order-processor order (`Placing free product order (quickPurchase)`). With tag 1 the claim is only made while the same account is still signed in (`still_signed_in`). `acquire_entitlement_with_missing_base` calls `api::purchase::quick_purchase` itself, also against the order processor.
 
 ## Policy links
 

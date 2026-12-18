@@ -13,8 +13,8 @@ Auth Required: Yes (Bearer access token)
 `accountId`: The account id
 
 ## Query Parameters
-`country`: Account country (`US` when unknown, inferred) <br/>
-`locale`: UI locale <br/>
+`country`: Always `US` (literal in `order_verify_refresh` and `acquire_entitlement_with_missing_base`) <br/>
+`locale`: Storefront locale of the launcher UI language (`entitlement::order_locale`: `i18n::to_storefront_locale(i18n::current_locale())`) <br/>
 
 ## Body
 ```json
@@ -32,7 +32,7 @@ Auth Required: Yes (Bearer access token)
 }
 ```
 
-Field names and order come from `QuickPurchaseRequest` / `QuickPurchaseLineOffer`. `salesChannel` is `Windows-Store-EGSLauncherV2` on Windows (0.115 binary) and `Linux-Store-EGSLauncherV2` on Linux (0.137). Using the same value for `entitlementSource` is inferred. The launcher sends one line offer with `quantity` 1. `country` and `locale` are query pairs (`quickPurchase: issuing order-processor request country=... sales_channel=... order_host=...`).
+Field names and order come from `QuickPurchaseRequest` / `QuickPurchaseLineOffer`. `salesChannel` is `Windows-Store-EGSLauncherV2` on Windows (0.115 binary) and `Linux-Store-EGSLauncherV2` on Linux (0.137). `quick_purchase_boxed` builds the channel string once and uses it for both `salesChannel` (a clone) and `entitlementSource`; `returnSplitPaymentItems` is always `false`. The launcher sends one line offer with `quantity` 1. `country` and `locale` are query pairs (`quickPurchase: issuing order-processor request country=... sales_channel=... order_host=...`).
 
 ---
 
@@ -44,13 +44,13 @@ _Example Response_
 }
 ```
 
-Read as `QuickPurchaseResponse` (`quickPurchaseStatus`, `reasonCode`) and mapped to `QuickPurchaseOutcome` (`Owned`, `NeedsCheckout`, `Refused { reason_code }`, `Failed`). `QuickPurchaseResponse::outcome` compares the status case-insensitively against `success`, `REACHED_PURCHASE_LIMIT`, `CHECKOUT` and `REJECTED`; the row mapping below is inferred from that order and the log lines:
+Read as `QuickPurchaseResponse` (`quickPurchaseStatus`, `reasonCode`) and mapped to `QuickPurchaseOutcome` (`Owned`, `NeedsCheckout`, `Refused { reason_code }`, `Failed`). `QuickPurchaseResponse::outcome` trims the status and compares it case-insensitively:
 
 | `quickPurchaseStatus` | Outcome |
 |---|---|
-| `success` (any case) | `Owned`, `Free product order succeeded (Owned)` |
+| `success`, `REACHED_PURCHASE_LIMIT` | `Owned`, `Free product order succeeded (Owned)` |
 | `CHECKOUT` | `NeedsCheckout`, the launcher opens the [Checkout Page](../../../EpicGamesStore/Purchase/Checkout.md) (`Free order requires checkout; opening the hosted checkout overlay`) |
-| `REJECTED`, `REACHED_PURCHASE_LIMIT` | `Refused { reason_code }` |
+| `REJECTED` | `Refused { reason_code }` (`reasonCode` trimmed, empty becomes none) |
 | anything else | `Failed` |
 
 Tested live (November 2026) with the 0.115 body and a plain account access token: both a weekly free game (price 0 during the promotion) and a free-to-play base game (Rocket League, base offer price 0) answered `200 {"quickPurchaseStatus":"CHECKOUT"}` and granted nothing; the library was unchanged afterwards. Not re-tested for 0.137 (orders are out of scope for live checks).
