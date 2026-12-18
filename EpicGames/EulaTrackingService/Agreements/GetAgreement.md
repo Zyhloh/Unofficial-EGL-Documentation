@@ -37,7 +37,7 @@ _Example Response (pending agreement, `body` shortened)_
 }
 ```
 
-Keys the launcher checks (0.115 logs): `epicgames_tos`, `egstore`, `emporium` (Epic Marketplace Content License Agreement, version 4) and `uefn` (UEFN supplemental terms, version 12). An account that never used the Fab / Unreal side still has `emporium` and `uefn` pending. Only `key`, `version`, `title` and `body` are read by the launcher (`EngineAgreement`).
+Keys the launcher checks (0.115 logs): `epicgames_tos`, `egstore`, `emporium` (Epic Marketplace Content License Agreement, version 4) and `uefn` (UEFN supplemental terms, version 12). An account that never used the Fab / Unreal side still has `emporium` and `uefn` pending. Only `key`, `version`, `title` and `body` are read by the launcher (`EngineAgreement`). `postparty` (Epic Games Postparty End User License Agreement, version 2, `status: INACTIVE`) also exists and is pending for accounts that never used Clips; the launcher does not check it. After it was accepted, the same GET answered `204` with an empty body.
 
 `body` is Unreal Slate rich text (`<EULA.Header>`, `</>`, `<a href="...">`, `\n`). The launcher converts it to a small HTML subset and runs it through DOMPurify before showing it.
 

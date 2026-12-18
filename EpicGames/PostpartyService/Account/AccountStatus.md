@@ -27,4 +27,6 @@ _Example Response (2026-12-18, desktop client EG1 token)_
 }
 ```
 
-`AccountStatus` has one field `status`; `StatusFlags` has `isEntitlementBanned`. The service also sends `accountId`, `isEulaAccepted` and `shouldWarn`, which the 0.137 launcher does not read. A link with `isEulaAccepted: false` still answers 200, but [Create Test Clip](CreateTestClip.md) then fails with `missing_or_inactive_entitlement`.
+`AccountStatus` has one field `status`; `StatusFlags` has `isEntitlementBanned`. The service also sends `accountId`, `isEulaAccepted` and `shouldWarn`, which the 0.137 launcher does not read. A link with `isEulaAccepted: false` still answers 200, but [Create Test Clip](CreateTestClip.md) then fails with `missing_or_inactive_entitlement`. Each `PUT` relinks: after [Disconnect](Disconnect.md) it sets [Installation Status](InstallationStatus.md) back to `isInstalled: true`.
+
+`isEulaAccepted` is not the EULA tracking state: after the account accepted the `postparty` agreement (version 2) through [Accept Agreement](../../EulaTrackingService/Agreements/AcceptAgreement.md) (204, and [Get Agreement](../../EulaTrackingService/Agreements/GetAgreement.md) for `postparty` then answers `204` with no body), `PUT /account/status` still answered `isEulaAccepted: false`, also 90 s later, and Create Test Clip still answered 403. The account has no entitlement mentioning Postparty or clips either. How Postparty sets its own flag and entitlement was not found (inferred: during onboarding in Postparty's own app).

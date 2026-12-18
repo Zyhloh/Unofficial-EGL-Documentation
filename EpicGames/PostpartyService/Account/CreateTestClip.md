@@ -28,4 +28,4 @@ _Example Response (account linked with [Account Status](AccountStatus.md), `isEu
 }
 ```
 
-Status `403`. The account had no Clips entitlement, so no test clip was created and the success answer was not captured. The launcher does not accept a Clips EULA itself (no Postparty EULA call in the binary).
+Status `403`. The account had no Clips entitlement, so no test clip was created and the success answer was not captured. Accepting the `postparty` EULA tracking agreement did not change this (same 403 afterwards, see [Account Status](AccountStatus.md)). The launcher does not accept a Clips EULA itself (no Postparty EULA call in the binary).
