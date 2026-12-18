@@ -1,6 +1,6 @@
 ## Ecommerce Integration Service - Ownership Token: Create
 
-Mints an ownership verification token for a game whose catalog custom attribute `OwnershipToken` is set. The launch flow (`eglv2_lib::ovt`, `src\api\ownership_token.rs`) writes the token to a `.ovt` file and hands the path to the game. See [Game Launch](../../../Launcher/Flows/GameLaunch.md).
+Mints an ownership verification token for a game whose catalog custom attribute `OwnershipToken` is set. The launch flow (`eglv2_lib::ovt`, `eglv2_lib::api::ownership_token::endpoint` / `token_from_body`) writes the token to a `.ovt` file and hands the path to the game. See [Game Launch](../../../Launcher/Flows/GameLaunch.md).
 
 URL: https://ecommerceintegration-public-service-ecomprod02.ol.epicgames.com/ecommerceintegration/api/public/platforms/EPIC/identities/:accountId/ownershipToken \
 Method: POST \
@@ -45,6 +45,6 @@ The token is `egoc1~` followed by an RS512 JWT (`kid` `Vmgi01hCevuuDmKVdVnmzaZxi
 }
 ```
 
-The token is valid for 5 minutes. An item the account does not own still returns 200 with `"owned": false` in `ent`. A request without `nsCatalogItemId` returns 500 `errors.com.epicgames.common.server_error`.
+The token is valid for 5 minutes. Re-tested live (December 2026, 0.137) with the same body: `200`, same `egoc1~` prefix, `kid`, `clid` and payload keys, `exp - iat` = 300. An item the account does not own still returns 200 with `"owned": false` in `ent`. A request without `nsCatalogItemId` returns 500 `errors.com.epicgames.common.server_error`.
 
-The launcher reads only `token`; empty or missing means `launching without a token`. It writes the token to `<installDir>\.egstore\<accountId>\<namespace><catalogItemId>.ovt` and passes the path as `-epicovt=<path>`. Only titles with the catalog custom attribute `OwnershipToken: "true"` get one (Hogwarts Legacy, Just Cause 4, Football Manager 2020).
+The launcher reads only `token`; empty or missing means `launching without a token`. It writes the token to `<installDir>\.egstore\<accountId>\<namespace><catalogItemId>.ovt` (Linux: `<installDir>/.egstore/<accountId>/...`) and passes the path as `-epicovt=<path>`. A failed write is `Launch.OwnershipTokenWriteFailed`. Only titles with the catalog custom attribute `OwnershipToken: "true"` get one (Hogwarts Legacy, Just Cause 4, Football Manager 2020).

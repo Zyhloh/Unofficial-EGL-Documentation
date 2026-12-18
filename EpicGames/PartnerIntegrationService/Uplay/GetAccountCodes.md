@@ -1,6 +1,6 @@
 ## Partner Integration Service - Uplay: Get Account Codes
 
-Reads the Ubisoft Connect code state of an Epic account (titles bought on Epic that activate on Ubisoft Connect). Used by `get_partner_titles`, `redeem_partner_codes` and the partner title state machine (`eglv2_lib::api::partner_integration`, cached by `src\partner\redemption_cache.rs`).
+Reads the Ubisoft Connect code state of an Epic account (titles bought on Epic that activate on Ubisoft Connect). Used by `get_partner_titles`, `redeem_partner_codes` and the partner title state machine (`eglv2_lib::api::partner_integration::state_read_url`, parsed by `parse_uplay_codes`, cached by `src\partner\redemption_cache.rs`).
 
 URL: https://partnerintegration-public-service-prod.ol.epicgames.com/partnerintegration/api/uplay/account/:accountId \
 Method: GET \
@@ -38,4 +38,6 @@ _Example Response (shortened, 1 of 8 entries)_
 
 One entry per Ubisoft title bought on Epic. `gameId` is the catalog `partnerLinkId` of the title (Rayman Legends `f667bb94543e43eb87ca008f497df782`), `uplayAccountId` the linked Ubisoft account. The activation key itself is not in this list.
 
-`errors.com.epicgames.partnerintegration.account_not_found` is treated as "no linked Ubisoft account".
+`errors.com.epicgames.partnerintegration.account_not_found` is treated as "no linked Ubisoft account". A read that times out or fails is classified (`state_read_timed_out`, `classify_read_failure`) and leaves the state unknown.
+
+Re-tested live (December 2026, 0.137): `200`, path unchanged (the test account answered `[]`).

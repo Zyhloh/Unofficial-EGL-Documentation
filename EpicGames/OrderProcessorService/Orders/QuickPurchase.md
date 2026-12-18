@@ -1,6 +1,6 @@
 ## Order Processor Service - Orders: Quick Purchase
 
-Fast path for offers that need no payment. `bridge_request_purchase` (store `RequestPurchase`) tries it first; when the order needs a real checkout the launcher opens the `checkout-overlay`. See [Purchase](../../../Launcher/Flows/Purchase.md).
+Places a free order without a checkout. In 0.137 the launcher calls it only from the entitlement flow (`eglv2_lib::entitlement::order_verify_refresh` via `eglv2_lib::api::purchase::quick_purchase`): free engine, tool and UEFN entitlements (`acquire_engine_entitlement`, `acquire_tool_entitlement`, `acquire_uefn_entitlement`; log `Placing free product order (quickPurchase) offer=...`, event `Entitlement.FreeOrderPlacing`). Store purchases (`bridge_request_purchase`) no longer call it natively: `Store purchase goes straight to the checkout overlay; the store already ran quickPurchase`. See [Purchase](../../../Launcher/Flows/Purchase.md). The signed-out install claim uses the [Purchase Service](../../PurchaseService/Purchase/QuickPurchase.md) instead.
 
 URL: https://orderprocessor-public-service-ecomprod01.ol.epicgames.com/orderprocessor/api/shared/accounts/:accountId/orders/quickPurchase \
 Method: POST \
@@ -12,11 +12,15 @@ Auth Required: Yes (Bearer access token)
 ## Path Parameters
 `accountId`: The account id
 
+## Query Parameters
+`country`: Account country (`US` when unknown, inferred) <br/>
+`locale`: UI locale <br/>
+
 ## Body
 ```json
 {
-  "salesChannel": "Windows-Store-EGSLauncher",
-  "entitlementSource": "Windows-Store-EGSLauncher",
+  "salesChannel": "Windows-Store-EGSLauncherV2",
+  "entitlementSource": "Windows-Store-EGSLauncherV2",
   "returnSplitPaymentItems": false,
   "lineOffers": [
     {
@@ -28,7 +32,7 @@ Auth Required: Yes (Bearer access token)
 }
 ```
 
-Field names come from `QuickPurchaseRequest` / `QuickPurchaseLineOffer`. `Windows-Store-EGSLauncher` is the only literal set on the request; using it for `entitlementSource` as well is inferred. The request log line also carries `country=`; where the country is sent was not recovered.
+Field names and order come from `QuickPurchaseRequest` / `QuickPurchaseLineOffer`. `salesChannel` is `Windows-Store-EGSLauncherV2` on Windows (0.115 binary) and `Linux-Store-EGSLauncherV2` on Linux (0.137). Using the same value for `entitlementSource` is inferred. The launcher sends one line offer with `quantity` 1. `country` and `locale` are query pairs (`quickPurchase: issuing order-processor request country=... sales_channel=... order_host=...`).
 
 ---
 
@@ -40,6 +44,15 @@ _Example Response_
 }
 ```
 
-Tested live (November 2026) with the body above and a plain account access token: both a weekly free game (price 0 during the promotion) and a free-to-play base game (Rocket League, base offer price 0) answered `200 {"quickPurchaseStatus":"CHECKOUT"}` and granted nothing; the library was unchanged afterwards. `CHECKOUT` tells the launcher to open the `checkout-overlay` instead. Which offers complete here without checkout was not found.
+Read as `QuickPurchaseResponse` (`quickPurchaseStatus`, `reasonCode`) and mapped to `QuickPurchaseOutcome` (`Owned`, `NeedsCheckout`, `Refused { reason_code }`, `Failed`). `QuickPurchaseResponse::outcome` compares the status case-insensitively against `success`, `REACHED_PURCHASE_LIMIT`, `CHECKOUT` and `REJECTED`; the row mapping below is inferred from that order and the log lines:
 
-Errors are read as `OrderErrorEnvelope` (`numericErrorCode`). `2007` (subscription) routes to the checkout overlay (`quickPurchase rejected with numeric error 2007 (subscription); routing to checkout overlay`).
+| `quickPurchaseStatus` | Outcome |
+|---|---|
+| `success` (any case) | `Owned`, `Free product order succeeded (Owned)` |
+| `CHECKOUT` | `NeedsCheckout`, the launcher opens the [Checkout Page](../../../EpicGamesStore/Purchase/Checkout.md) (`Free order requires checkout; opening the hosted checkout overlay`) |
+| `REJECTED`, `REACHED_PURCHASE_LIMIT` | `Refused { reason_code }` |
+| anything else | `Failed` |
+
+Tested live (November 2026) with the 0.115 body and a plain account access token: both a weekly free game (price 0 during the promotion) and a free-to-play base game (Rocket League, base offer price 0) answered `200 {"quickPurchaseStatus":"CHECKOUT"}` and granted nothing; the library was unchanged afterwards. Not re-tested for 0.137 (orders are out of scope for live checks).
+
+Errors are read as `OrderErrorEnvelope` (`errorCode`, `numericErrorCode`). `2007` (subscription) routes to the checkout overlay (`quickPurchase rejected with numeric error 2007 (subscription); routing to checkout overlay`); other errors propagate (`quickPurchase failed (not the subscription/2007 case); propagating to orchestrator`).
