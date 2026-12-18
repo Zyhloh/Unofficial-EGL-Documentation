@@ -4,9 +4,9 @@ Scheme: `com.epicgames.launcher://` (Tauri `deep-link` plugin, `desktop.schemes`
 
 ## Delivery
 
-1. A second launcher process receives the URI and hands it to the running instance through the single-instance plugin (`single_instance::windows_impl`), or the first instance reads it from its own command line.
+1. A second launcher process receives the URI and hands it to the running instance through the single-instance plugin (`single_instance::windows_impl`; on Linux the D-Bus implementation, `org.SingleInstance.DBus`, with the `XDG_ACTIVATION_TOKEN` / `DESKTOP_STARTUP_ID` activation token forwarded so the window may take focus), or the first instance reads it from its own command line. Linux registration (desktop entry `MimeType=x-scheme-handler/com.epicgames.launcher`, `Exec=<appimage> %u`), the AppImage's `xdg-open` shim and the D-Bus hand-off are in [Linux](Linux.md#deep-links-and-single-instance).
 2. `deep_link::transport` sanitizes it (`too_long`, `bad_scheme`, `embedded_scheme`, `malformed` are rejected) and buffers it until the session is ready (`Draining buffered deep-link activation on session-ready`).
-3. `deep_link::parser` turns it into an intent; `deep_link::dispatch` acts on it. Navigation intents become `deep-link-navigate-event` (or wait in an inbox until the UI asks with `deeplink_take_pending`); uninstall intents become `deep-link-uninstall-event` (`deeplink_take_pending_uninstall`).
+3. Added in 0.137: an installer link (pre-authorized install, `eglv2_lib::preauth_install::installer_link`) waits until its install request arrives (`DeepLink.InstallerLinkWaitsForRequest`, `DeepLink.InstallerLinkYielded`). A link that arrives before sign-in finishes is saved and replayed after a restart (`DeepLink.SavedLinkExpired`, `DeepLink.SavedLinkUnreadable`); a newer link replaces an older pending one (`DeepLink.LinkOvertaken`). `deep_link::parser` turns it into an intent; `deep_link::dispatch` acts on it. Navigation intents become `deep-link-navigate-event` (or wait in an inbox until the UI asks with `deeplink_take_pending`); uninstall intents become `deep-link-uninstall-event` (`deeplink_take_pending_uninstall`).
 
 ## Routes
 
@@ -79,7 +79,8 @@ Opened in the system browser (`open_account_link`, `open_url`, shell menu):
 | `terms_of_service` | `https://www.epicgames.com/site/<lang>/tos` |
 | `privacy_policy` | `https://www.epicgames.com/site/<lang>/privacypolicy` |
 | `store_refund_policy` | `https://www.epicgames.com/site/<lang>/store-refund-policy` |
+| `fab_refund_policy` (added in 0.137) | `https://www.fab.com/refund-policy?lang=<lang>` |
 | `publisher_index` | `https://store.epicgames.com/<lang>/publisher-index` |
 | parental consent | `https://www.epicgames.com/account/parental-controls` (see [Cabined Mode](Auth/CabinedMode.md)) |
 
-The key-to-URL pairing follows the order of the strings and the menu labels; the redeem entry's caller was not resolved.
+The key-to-URL pairing follows the order of the strings and the menu labels; the redeem entry's caller was not resolved. Full key list: [Account Links](Auth/AccountLinks.md).

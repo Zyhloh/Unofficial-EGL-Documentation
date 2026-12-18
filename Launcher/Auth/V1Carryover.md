@@ -18,3 +18,5 @@ The old launcher's `GameUserSettings.ini`, section `[RememberMe]`, keys `Enable`
 Outcomes (`V1CarryoverOutcome`): `migrated`, `noRememberedSignIn`, `alreadySignedIn`, `failed`. Telemetry detail: `already_signed_in`, `no_remembered_sign_in`, `unreadable`, `restore_pending`, `exchange_failed`, `finalize_failed`. On failure the user sees the normal sign-in screen (`exchange chain failed, falling back to sign-in`).
 
 The client used in step 4 is inferred from the SISU wording of step 3; the binary does not log it.
+
+0.137: a session that still runs under `launcherAppClient2` is re-issued under the desktop client on its next refresh (`v1 carry-over: the desktop client could not take the session` on failure, `Auth.CarryoverDesktopClientFailed`), see [Clients](Clients.md#selection).

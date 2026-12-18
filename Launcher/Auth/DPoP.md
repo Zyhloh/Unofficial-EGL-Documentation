@@ -1,6 +1,6 @@
 # DPoP
 
-eglv2 binds its tokens to a device key with OAuth DPoP (RFC 9449). Modules: `eglv2_lib::auth::dpop_nonce`, `dpop_nonce_gate`, `dpop_test_hooks`; token code in `src\auth\token_exchange.rs`.
+eglv2 binds its tokens to a device key with OAuth DPoP (RFC 9449). Modules: `eglv2_lib::auth::dpop_nonce`, `dpop_nonce_gate`, `dpop_slot`, `dpop_test_hooks`, `isolated_dpop_key`; token code in `eglv2_lib::auth::token_exchange` (`attach_dpop_proof`, `sign_dpop_proof_guarded`, `harvest_dpop_nonce`); signer crate `crates/dpop`. Checked on 0.115 (Windows) and 0.137 (Linux); proof format, nonce handling and switches are unchanged.
 
 ## Key and proof
 
@@ -13,7 +13,7 @@ eglv2 binds its tokens to a device key with OAuth DPoP (RFC 9449). Modules: `egl
 
 If the signer cannot produce a proof the request goes out without the header (`DPoP enabled but proof unavailable; sending request without DPoP header`).
 
-The key is ECDSA P-256 in a persisted Windows CNG container (`crates\dpop\src\cng.rs`); the proof is built by `crates\dpop\src\jwt.rs`.
+The key is ECDSA P-256. Windows: a persisted CNG container (`crates\dpop\src\cng.rs`). Linux (0.137): a `ring` `EcdsaKeyPair` (`ECDSA_P256_SHA256_FIXED_SIGNING`) whose PKCS#8 blob is stored base64 in the Secret Service under `com.epicgames.eglv2.dpopv1` (`DPoP ring: generated and persisted fresh PKCS#8 blob`); a stored blob that does not parse is not regenerated automatically (`DPoP ring: from_pkcs8 rejected stored blob (corruption or format drift ... NOT auto-regenerating)`). Signer kinds logged at start: `linux`, `secret_service`, `isolated_store`. With `-isolated-credentials` both platforms use `auth/dpop-key.isolated.pkcs8` ([Token Storage](TokenStorage.md#isolated-credentials)). The proof is built by `crates/dpop/src/jwt.rs`. Session restore waits for the signer before its token request (`session_restore::wait_for_dpop_signer`; sign-in: `Auth.Sisu.DpopKeyWaitTimedOut`).
 
 JWT header:
 
@@ -36,7 +36,7 @@ There is no `ath` claim: proofs go only on token requests, never on resource req
 
 ## Nonce
 
-The account service may answer `use_dpop_nonce` with a `DPoP-Nonce` response header. The launcher stores the nonce and retries with it (`DPoP nonce challenge; retrying with the harvested nonce retries_left=`). A rejected nonce with no replacement is evicted and the request retried nonce-less. Non-convergence and `invalid_dpop_proof` are classified transient so the session is not torn down.
+The account service may answer `use_dpop_nonce` with a `DPoP-Nonce` response header. Log events: `Auth.Dpop.ProofAttached`, `ProofUnavailable`, `ProofRejected` / `ProofRejectedFirst`, `NonceChallenged`, `NonceCached`, `NonceSeeded`, `NonceEvicted`, `NonceCacheEvicted`, `NonceImplausible`, `NonceHeaderInvalid` (a `DPoP-Nonce` header that is not a usable value, inferred from the name), `NonceNotConverged`, `NonceHarvestSuppressed`, `NonceGateResolved` / `NonceGateChanged` / `NonceGateRemoteChanged`. The launcher stores the nonce and retries with it (`DPoP nonce challenge; retrying with the harvested nonce retries_left=`). A rejected nonce with no replacement is evicted and the request retried nonce-less. Non-convergence and `invalid_dpop_proof` are classified transient so the session is not torn down.
 
 ## EOS SDK
 

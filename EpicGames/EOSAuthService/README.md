@@ -11,7 +11,9 @@ Recommended Hosts:
 
 - api.epicgames.dev
 
-eglv2 does not call these endpoints from Rust. It hands an exchange code to the bundled EOS SDK (`EOSSDK-Win64-Shipping.dll`, `1.19.4230.0-57929184@LauncherV2`) through `EOS_Auth_Login`, and the SDK talks to this service itself. See [EOS Login](../../Launcher/Auth/EOS.md).
+eglv2 does not call these endpoints from Rust. It hands an exchange code to the bundled EOS SDK (`EOSSDK-Win64-Shipping.dll`, `1.19.4230.0-57929184@LauncherV2` in 0.115; `libEOSSDK-Linux-Shipping.so`, `1.20.4430.0-61418765@LauncherV2` in the Linux 0.137 build) through `EOS_Auth_Login`, and the SDK talks to this service itself.
+
+The route paths (UTF-16 strings in the SDK) are the same in both SDK builds for every page below; the 1.20 Linux library drops `/data` and `/v1/graphql` and adds `/credential` (caller not traced). Static comparison only, no Linux SDK traffic was captured. See [EOS Login](../../Launcher/Auth/EOS.md).
 
 ## How the SDK picks the host
 

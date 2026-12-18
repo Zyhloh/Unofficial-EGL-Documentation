@@ -14,7 +14,7 @@ Appended in this order:
 
 | Name | Value |
 |---|---|
-| `client_id` | `c85f4c6238b04d3399bc0080e83b83fc` (`EGL_SISU_CLIENT_ID` override) |
+| `client_id` | `c85f4c6238b04d3399bc0080e83b83fd` since 0.137, `c85f4c6238b04d3399bc0080e83b83fc` up to 0.115 (`EGL_SISU_CLIENT_ID` override) |
 | `response_type` | `code` |
 | `redirect_uri` | `http://127.0.0.1:<port>/launcher/authorized` (`http://[::1]:<port>/launcher/authorized` when no IPv4 loopback) |
 | `scopes` | `basic_profile friends_list country presence` (`EGL_SISU_SCOPES` override). The key is plural in 0.115 |

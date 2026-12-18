@@ -34,8 +34,8 @@ Auth Required: Yes (Bearer EOS client token; the overlay gets it from `window.ue
 The overlay sends `{ Events: [...] }` with `referrerPolicy: no-referrer` (and `keepalive` on unload). The exe's EOS sink logs `EOS Data Router batch sent` / `batch rejected` and uses this query set:
 
 `SessionID`: Launcher session id <br/>
-`AppID`: `UnrealEngineLauncher.Release` (prod), `UnrealEngineLauncher_GD.Release` (gamedev / ci), `.Dev` instead of `.Release` on non-release builds <br/>
+`AppID`: `UnrealEngineLauncher.Release` (prod), `UnrealEngineLauncher_GD.Release` (gamedev / ci), `.Dev` instead of `.Release` on non-release builds (unchanged in 0.137, `eglv2_lib::telemetry::sinks::eos_datarouter::eos_app_id`) <br/>
 `AppVersion`: Launcher version, e.g. `0.95.1+ge288862` <br/>
 `UserID`: Account id <br/>
-`AppEnvironment`: `datacollector-binary` (fixed) <br/>
+`AppEnvironment`: `datacollector-binary` (fixed) up to 0.115. 0.137 no longer has that string; `eos_app_environment` picks `Prod` for prod and `GameDev` otherwise (inferred from the strings it loads) <br/>
 `UploadType`: `eteventstream` <br/>

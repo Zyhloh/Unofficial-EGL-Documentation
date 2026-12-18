@@ -10,7 +10,7 @@ Auth Required: No (the SDK may attach a token; the endpoint answers without one)
 `X-Epic-Correlation-ID`: random id <br/>
 
 ## Query Parameters
-`platformId`: SDK platform id, `WIN` on Windows (confirmed live) <br/>
+`platformId`: SDK platform id, `WIN` on Windows (confirmed live). The value the Linux SDK sends was not resolved (`WIN` is the only platform token found in the 1.20 Linux library) <br/>
 
 ---
 

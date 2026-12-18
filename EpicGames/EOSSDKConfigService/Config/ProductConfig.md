@@ -10,7 +10,7 @@ Auth Required: Yes (EOS client token from [Token (v1)](../../EOSAuthService/OAut
 `productId`: EOS product id, `42c61cfdc3d24af5a8333b3284d47240` for the launcher
 
 ## Query Parameters
-`platformId`: SDK platform, e.g. `WIN` (optional; the same document came back without it) <br/>
+`platformId`: SDK platform, e.g. `WIN` (optional; the same document came back without it). The value the Linux SDK sends was not resolved (`WIN` is the only platform token found in the 1.20 Linux library) <br/>
 `deploymentId`: EOS deployment, `83364c64d38841d49c4de2f6f0eb3360` for the launcher (optional)
 
 ## Headers

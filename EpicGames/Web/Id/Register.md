@@ -7,7 +7,7 @@ Method: GET (browser navigation) \
 Auth Required: No
 
 ## Query Parameters
-`client_id`: `c85f4c6238b04d3399bc0080e83b83fc` <br/>
+`client_id`: `c85f4c6238b04d3399bc0080e83b83fd` <br/>
 `response_type`: `code` <br/>
 `redirect_uri`: `http://127.0.0.1:<port>/launcher/authorized` <br/>
 `scope`: `basic_profile friends_list country presence` <br/>

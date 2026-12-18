@@ -6,7 +6,7 @@ URL: https://77m13yhhad.execute-api.us-east-1.amazonaws.com/prod/api/v2/reports 
 Method: POST \
 Auth Required: Optional (Bearer access token, sent when signed in)
 
-The URL is the `feedback_ingest` endpoint key plus `/api/v2/reports`. It can be replaced by `EGL_FEEDBACK_INGEST_HOST` or, on prod, by the `feedback-ingest-url` flag (full URL used verbatim). It must start with `https://` (`Feedback endpoint must be https`). Gamedev / ci use `https://qv4w0ux1dl.execute-api.us-east-1.amazonaws.com/ci/api/v2/reports`.
+The URL is the `feedback_ingest` endpoint key plus `/api/v2/reports`. It can be replaced by `EGL_FEEDBACK_INGEST_HOST` or, on prod, by the `feedback-ingest-url` flag (full URL used verbatim; served `""` on 18 December 2026, so the built-in URL applies; unchanged in 0.137). It must start with `https://` (`Feedback endpoint must be https`). Gamedev / ci use `https://qv4w0ux1dl.execute-api.us-east-1.amazonaws.com/ci/api/v2/reports`.
 
 ## Headers
 `Content-Type`: application/json <br/>
